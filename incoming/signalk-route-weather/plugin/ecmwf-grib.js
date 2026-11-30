@@ -1,5 +1,7 @@
 'use strict'
 
+const { finishRasterDownload } = require('./raster-file')
+
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
@@ -84,7 +86,7 @@ async function downloadRun(directory, filename, runTime, onBytes, resolution, cl
       }
     }
     if (!written) throw new Error('ECMWF has no available forecast steps for the selected run')
-    await fs.rename(temporary, filename)
+    await finishRasterDownload(temporary, filename)
     return filename
   } finally {
     clearTimeout(timeout)
@@ -92,14 +94,14 @@ async function downloadRun(directory, filename, runTime, onBytes, resolution, cl
   }
 }
 
-async function fetchEcmwfForecast(directory, latitude, longitude, onBytes, resolution, cloud) {
+async function fetchEcmwfForecast(directory, latitude, longitude, onBytes, resolution, cloud, onFile) {
   await requireGribTool()
   // Use a cycle with time to publish the full forecast window.
   const runTime = new Date(Math.floor((Date.now() - 9 * hourMs) / (6 * hourMs)) * 6 * hourMs)
   const fine = resolution === '0p1'
   const filename = path.join(directory, `ecmwf-ifs-${fine ? '0p1-' : ''}${cloud ? 'cloud-' : ''}${runTime.toISOString().slice(0, 13).replace(/[-T]/g, '')}.grib2`)
   if (!pending.has(filename)) pending.set(filename, downloadRun(directory, filename, runTime, onBytes, resolution, cloud).finally(() => pending.delete(filename)))
-  return readForecast(await pending.get(filename), latitude, longitude, fine ? 'ECMWF IFS 0.1°' : 'ECMWF IFS 0.25°')
+  return readForecast(await pending.get(filename), latitude, longitude, fine ? 'ECMWF IFS 0.1°' : 'ECMWF IFS 0.25°', onFile)
 }
 
 module.exports = { fetchEcmwfForecast }

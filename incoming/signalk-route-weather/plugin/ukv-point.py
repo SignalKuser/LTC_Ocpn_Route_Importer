@@ -55,6 +55,7 @@ def forecasts(directory, latitude, longitude, now):
 
     for cycle in sorted(groups, reverse=True):
         records = []
+        used_files = set()
         for valid, files in sorted(groups[cycle].items()):
             speed_file = files.get("wind_speed_at_10m")
             direction_file = files.get("wind_direction_at_10m")
@@ -64,6 +65,7 @@ def forecasts(directory, latitude, longitude, now):
             direction, direction_unit = read_point(direction_file, longitude, latitude)
             if speed is None or direction is None:
                 continue
+            used_files.update((speed_file.name, direction_file.name))
             wind = {"speed": speed, "directionTrue": direction if direction_unit.startswith("rad") else math.radians(direction % 360)}
             outside = {}
             for field, key, object_values in [
@@ -74,6 +76,7 @@ def forecasts(directory, latitude, longitude, now):
                 if field in files:
                     value, unit = read_point(files[field], longitude, latitude)
                     if value is not None:
+                        used_files.add(files[field].name)
                         if key == "temperature" and unit.lower() in ("c", "degc", "celsius", "degrees_celsius"):
                             value += 273.15
                         if key == "pressure" and unit.lower() in ("hpa", "mbar"):
@@ -81,8 +84,8 @@ def forecasts(directory, latitude, longitude, now):
                         object_values[key] = value
             records.append({"date": valid.isoformat(), "wind": wind, "outside": outside, "source": "Met Office UKV"})
         if records:
-            return records
-    return []
+            return {"records": records, "files": sorted(used_files)}
+    return {"records": [], "files": []}
 
 
 if __name__ == "__main__":

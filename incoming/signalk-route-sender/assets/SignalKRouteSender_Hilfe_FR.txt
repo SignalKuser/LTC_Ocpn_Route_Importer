@@ -1,0 +1,29 @@
+Signal K Route Sender 0.5.7
+==========================
+
+Connexion
+---------
+Dans OpenCPN → Options → Connexions, configurez et activez une connexion Signal K en indiquant l’adresse du serveur et son port (généralement 3000). Si le serveur exige une authentification, saisissez le jeton d’authentification dans les options avancées et validez avec OK.
+
+L’expéditeur utilise automatiquement la connexion Signal K activée. Si plusieurs connexions valides sont activées, la connexion sur le port 3000 est prioritaire si elle est la seule à utiliser ce port. Si la destination est ambiguë, l’expéditeur en indique la raison. L’hôte, le port et le jeton proviennent d’OpenCPN.
+
+Utilisateur et jeton
+--------------------
+Un utilisateur Signal K disposant des droits d’écriture sur les routes doit exister sur le serveur de destination. Générez le jeton dans le terminal du serveur :
+
+  signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json
+
+Remplacez opencpn par le nom d’utilisateur Signal K existant. L’option -e 1y définit une validité d’un an. L’option -s doit pointer vers le fichier security.json du serveur de destination. Saisissez le jeton obtenu dans les paramètres d’authentification de la connexion OpenCPN.
+
+Envoi des routes
+----------------
+Pour envoyer plusieurs routes, cliquez sur l’icône Signal K dans la barre d’outils latérale d’OpenCPN, cochez les routes et cliquez sur Envoyer. Pour une seule route, cliquez dessus avec le bouton droit et choisissez « Envoyer la route à Signal K ».
+
+Chaque route apparaît comme une entrée distincte dans Signal K. Le résultat indique la destination utilisée et l’état de chaque route. Lors d’un nouvel envoi, l’identifiant enregistré pour cette destination sert à mettre à jour la route.
+
+Dans le gestionnaire de routes d’OpenCPN, vous pouvez sélectionner plusieurs parcours distincts et les enregistrer dans un même fichier GPX. Chaque parcours reste une route distincte. Dans le WeatherRoute Importer, sélectionnez chaque parcours séparément dans « Route GPX » pour récupérer sa météo. Si le fichier contient une seule route, ce champ de sélection disparaît.
+
+Références
+----------
+https://demo.signalk.org/documentation/Security/Generating_Tokens.html
+https://demo.signalk.org/documentation/Developing/REST_APIs/Resources_API.html

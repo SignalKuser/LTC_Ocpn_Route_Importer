@@ -1,4 +1,4 @@
-# Signal K Route Sender 0.5.6
+# Signal K Route Sender 0.5.7
 
 Windows x86 plugin for OpenCPN 5.14.2 that sends one or more routes to Signal K.
 
@@ -7,6 +7,8 @@ Windows x86 plugin for OpenCPN 5.14.2 that sends one or more routes to Signal K.
 1. Under **Options > Connections** in OpenCPN, configure and enable a Signal K connection. Paste the server's token into **Advanced > Auth Token** if authentication is required. Confirm the OpenCPN settings.
 2. For a single route, right-click it and choose **Route an Signal K senden**. For multiple routes, open **Signal K Route Sender** from the toolbar, tick the routes and click **Senden**.
 3. The result shows the automatically selected destination and the status of each route.
+
+The plugin settings include a language selector in the top right. Choose DE, NL, GB or FR to change the plugin texts and help. The help also explains how to open separate routes from a shared GPX file in the WeatherRoute Importer.
 
 The sender uses the sole valid enabled Signal K connection, including custom ports. If multiple valid connections are enabled, it uses the sole entry on port 3000. If the configuration does not identify a unique destination, the sender explains why. It uses the Signal K HTTP route API at /signalk/v2/api/resources/routes and uploads each route as a separate GeoJSON LineString with its waypoint metadata. Later sends update the saved resource ID. When the server address and port match an older sender profile, its saved route ID can be reused.
 
@@ -18,15 +20,11 @@ Replace opencpn with the Signal K username and adjust the expiry and security.js
 
 ## Build
 
-From the project directory, using the configured Visual Studio 2022 x86 build:
+Run the following scripts in PowerShell from the repository root. The first downloads the tools and libraries. The second runs the Microsoft installer when the required compiler or Windows SDK is missing. The third builds the plugin for Windows x86 and creates the OpenCPN Plugin Manager archive under `incoming/signalk-route-sender/package`.
 
 ```powershell
-cmake --build build-win32 --config Release --target signalk_route_sender_pi -- /m:4
-```
-
-Create the OpenCPN Plugin Manager tarball from the workspace root with:
-
-```powershell
-.\Create-RouteSender-PluginTarball.ps1
+.\Get-RouteSender-Win32Downloads.ps1
+.\Install-RouteSender-Win32Tools.ps1
+.\Build-RouteSender-Win32.ps1
 ```
 

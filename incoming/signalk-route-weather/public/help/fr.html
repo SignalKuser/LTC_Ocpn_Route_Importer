@@ -3,19 +3,26 @@
     <p>Téléchargement <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">https://github.com/SignalKuser?tab=repositories</a></p>
   <section>
     <h3>Prérequis</h3>
-    <p>OpenCPN, version 32 bits pour Windows</p>
-    <p>Signal K, Raspberry Pi ARM64</p>
+<p>Signal K ARM64</p>
+<p>Pour traiter les fichiers GRIB ou NetCDF, lire « Installations supplémentaires ».</p>
+<h3>Import direct</h3>
+<ul>
+<li><strong>OpenCPN</strong> (envoi direct) : <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender pour Windows (32 bits) et Raspberry Pi (ARM64)</a></li>
+<li><strong>qtVlm</strong> (Configuration du port en page 3, 5555).</li>
+<li><strong>AvNav</strong> (Configuration du chemin/de l’adresse en page 3).</li>
+<li><strong>Signal K</strong>: Imports directs généraux, par exemple Freeboard-SK et Binnacle.</li>
+</ul>
   </section>
   <section>
-    <h3>Préparation de Signal K</h3>
-    <p>Le module Signal K (LTC_Ocpn_Route_Importer) peut utiliser des fichiers GPX locaux stockés sous Windows ou sur le Raspberry Pi.</p>
+    <h3>Préparation de Signal K pour l’import direct OpenCPN</h3>
+    <p>Le module Signal K (LTC_WeatherRoute_Importer) peut utiliser des fichiers GPX locaux stockés sous Windows ou sur le Raspberry Pi.</p>
     <p>Il est toutefois plus pratique de tracer la route dans OpenCPN et de l’envoyer à la volée à Signal K.</p>
     <p>Créer dans Signal K un compte « opencpn » avec les droits de lecture et d’écriture, puis exécuter la commande suivante dans le terminal du Pi pour créer un jeton.</p>
     <pre><code>signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json</code></pre>
     <p>Cela permet à Signal K d’accepter ensuite les données d’OpenCPN. Conserver le jeton ou le copier et l’enregistrer pour une utilisation ultérieure.</p>
   </section>
   <section>
-    <h3>Installation de LTC_Ocpn_Route_Importer</h3>
+    <h3>Installation de LTC_WeatherRoute_Importer</h3>
     <p>Placer de préférence le script PowerShell et le module dans le même dossier, puis lancer le script depuis ce dossier.</p>
     <p>Le script trouve automatiquement le module et le dossier des modules Signal K sur le Pi, puis y installe le module.</p>
     <p>Si Signal K est déjà en cours d’exécution, le redémarrer, puis activer le module dans la configuration des modules Signal K (« Enable »).</p>
@@ -38,9 +45,13 @@ sudo apt-get install libeccodes-tools</code></pre>
   </section>
   <section>
     <h3>Configuration d’OpenCPN</h3>
-    <p>L’import direct de routes depuis OpenCPN nécessite le module externe <strong>Signal K Route Sender</strong>.</p>
-    <p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases/tag/v.1.1.44" target="_blank" rel="noopener noreferrer">Version GitHub contenant Signal K Route Sender</a></p>
-    <p>Dans <strong>Assets</strong>, télécharger et décompresser l’archive RAR. Dans OpenCPN, installer le paquet <code>SignalKRouteSender-*.tar.gz</code> correspondant via <strong>Plugins → Importer un plugin</strong>, puis activer le module.</p>
+<p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender pour Windows (32 bits) et Raspberry Pi (ARM64)</a></p>
+<ul>
+<li>Windows, 32 bits <code>SignalKRouteSender-v0.5.7_msvc-wx32-10.0.26100-x86.tar.gz</code></li>
+<li>Raspberry Pi, Debian 12, ARM64 <code>SignalKRouteSender-v0.5.7_debian-arm64-12.tar.gz</code></li>
+</ul>
+<p>Choisissez dans les fichiers de la version le paquet adapté à OpenCPN 5.14.2. Importez directement le <code>.tar.gz</code> via <strong>Options → Plugins → Importer un plugin</strong>, puis activez le module.</p>
+<p>Après avoir modifié la connexion Signal K, validez la fenêtre de connexion, puis cliquez sur <strong>OK</strong> ou <strong>Appliquer</strong> en bas de la fenêtre <strong>Options</strong>.</p>
     <p>Sous <strong>Options → Connexions</strong>, configurer et activer la connexion Signal K. Si le serveur exige une authentification, saisir le jeton Signal K dans cette connexion sous <strong>Avancé → Auth Token</strong>. Le module utilise cette connexion.</p>
   </section>
   <section>
@@ -48,18 +59,36 @@ sudo apt-get install libeccodes-tools</code></pre>
     <p>Tracer une route dans OpenCPN. Faire un clic droit sur un point de route et, de préférence, donner un nom à la route dans le menu contextuel « Route / Propriétés ».</p>
     <p>Sélectionner ensuite « Envoyer à Signal K » sous « Route ».</p>
     <p>La route GPX est alors envoyée à Signal K et disponible à l’adresse /signalk/v2/api/resources/routes.</p>
-    <p>D’autres modules Signal K, comme Freeboard-SK et Binnacle, y enregistrent aussi leurs routes. Ces routes peuvent également être utilisées avec LTC_Ocpn_Route_Importer.</p>
+    <p>D’autres modules Signal K, comme Freeboard-SK et Binnacle, y enregistrent aussi leurs routes. Ces routes peuvent également être utilisées avec LTC_WeatherRoute_Importer.</p>
   </section>
-  <section>
-    <h3>Utilisation de LTC_Ocpn_Route_Importer</h3>
+  <h3>Export direct depuis qtVlm</h3>
+<p>Sur la page 3, activer la <strong>réception qtVlm</strong>. Dans qtVlm, ouvrir <strong>Échangeur de données → Envoyer</strong>, choisir le type et l’élément à transférer, puis cliquer sur <strong>Envoyer</strong>. Le Raspberry Pi détecte automatiquement l’émetteur. La page 3 affiche les éléments importés et les erreurs éventuelles.</p>
+<p>Les deux appareils doivent être sur le même réseau local, par exemple le point d’accès Wi-Fi du Pi du bateau. Le pare-feu doit autoriser la découverte sur le port UDP 5555 et les connexions du Pi à qtVlm sur le port TCP 5555.</p>
+<ul>
+<li>Les routes apparaissent dans la source de routes Signal K.</li>
+<li>Les parcours apparaissent comme routes dans la source Signal K.</li>
+<li>Les POI sont enregistrés comme points de route Signal K.</li>
+<li>Les archives de POI sont enregistrées comme points de route Signal K avec le nom de l’archive.</li>
+<li>Les ensembles de barrières sont disponibles en GeoJSON sur la page 3.</li>
+<li>Les traces archivées sont disponibles comme fichiers GPX dans <strong>GPX (Pi)</strong>.</li>
+<li>Les fichiers GRIB apparaissent dans le sélecteur de fichiers GRIB.</li>
+</ul>
+<p>L’import des routes et des POI qtVlm nécessite Python 3 sur le Pi. Pour le GPS et le vent, saisir l’adresse IP du Pi et le port <strong>10110</strong> sous <strong>Connexions NMEA → Entrants → Sources réseau → TCP</strong>. L’adresse par défaut du Pi du bateau est <code>10.42.0.1</code>. Signal K doit émettre les phrases NMEA 0183 nécessaires.</p>
+
+<section>
+    <h3>Utilisation de LTC_WeatherRoute_Importer</h3>
     <p>Sur la page 1, choisir <strong>Signal K</strong>, <strong>GPX (Win)</strong> ou <strong>GPX (Pi)</strong> comme source de la route. <strong>GPX (Win)</strong> ouvre le sélecteur de fichiers Windows et permet de sélectionner plusieurs fichiers. Dans <strong>GPX (Pi)</strong>, saisir le chemin, cliquer sur <strong>Enregistrer le dossier</strong>, puis choisir un fichier dans la liste. Si le fichier GPX contient plusieurs routes, chacune peut être sélectionnée séparément. Les points de route s’affichent en dessous. Sélectionner un fournisseur météo sous « Fournisseur ». Les fournisseurs fonctionnent de différentes façons. Certains fournissent la météo pour une heure et des coordonnées données. Pour les autres, des fichiers GRIB sont téléchargés automatiquement et les coordonnées des points de route sont associées aux données du fichier GRIB pour déterminer la météo.</p>
   </section>
   <section>
+    <p>La date et l’heure d’envoi figurent à droite dans la liste <strong>Route</strong> lorsque Signal K fournit un horodatage pour cette route.</p>
     <h3>Télécharger la météo</h3>
+    <p>Relancez la demande météo après avoir changé de route. « Aucun nouveau téléchargement » indique que les données météo de la route actuelle n’ont pas besoin d’être téléchargées à nouveau.</p>
     <p>La météo est téléchargée, associée aux points de route selon l’heure et enregistrée immédiatement. La sélection se fait sous « Prévision enregistrée ».</p>
   </section>
   <section>
     <h3>Prévision enregistrée</h3>
+    <p>Pour une prévision calculée à partir de fichiers GRIB ou NetCDF, la taille réelle des fichiers raster utilisés est indiquée à droite. Sous la liste, les noms des fichiers et la mention de téléchargement précisent si de nouvelles données ont été transférées. La taille du raster est omise pour les anciennes prévisions sans fichier associé. Pour une prévision ponctuelle, la taille est libellée « Prévision ».</p>
+    <p>Sur la page 3, la liste des rasters enregistrés indique le nom et la taille de chaque fichier ainsi que la date et l’heure de son téléchargement. Le lancement du modèle apparaît séparément en UTC s’il est identifiable dans le nom du fichier. Si l’heure du téléchargement initial est inconnue, la date du fichier est affichée.</p>
     <p>Choix entre plusieurs versions d’un même fournisseur ou de fournisseurs différents. Les prévisions enregistrées peuvent y être supprimées.</p>
     <p>Cela peut être utile pour comparer différents fournisseurs sur une même route.</p>
   </section>
@@ -157,29 +186,26 @@ sudo apt-get install libeccodes-tools</code></pre>
 <li><code>/signalk/v2/api/weather/_providers</code> — Fournisseurs météo enregistrés</li>
 <li><code>/signalk/v2/api/weather/forecasts/point</code> — Prévision pour les coordonnées d’un point de route</li>
 </ul>
-<h3>Export direct depuis qtVlm</h3>
-<p>Sur la page 2, activer la <strong>réception qtVlm</strong>. Dans qtVlm, ouvrir <strong>Échangeur de données → Envoyer</strong>, choisir le type et l’élément à transférer, puis cliquer sur <strong>Envoyer</strong>. Le Raspberry Pi détecte automatiquement l’émetteur. La page 2 affiche les éléments importés et les erreurs éventuelles.</p>
-<p>Les deux appareils doivent être sur le même réseau local, par exemple le point d’accès Wi-Fi du Pi du bateau. Le pare-feu doit autoriser la découverte sur le port UDP 5555 et les connexions du Pi à qtVlm sur le port TCP 5555.</p>
-<ul>
-<li>Les routes apparaissent dans la source de routes Signal K.</li>
-<li>Les parcours apparaissent comme routes dans la source Signal K.</li>
-<li>Les POI sont enregistrés comme points de route Signal K.</li>
-<li>Les archives de POI sont enregistrées comme points de route Signal K avec le nom de l’archive.</li>
-<li>Les ensembles de barrières sont disponibles en GeoJSON sur la page 2.</li>
-<li>Les traces archivées sont disponibles comme fichiers GPX dans <strong>GPX (Pi)</strong>.</li>
-<li>Les fichiers GRIB apparaissent dans le sélecteur de fichiers GRIB.</li>
-</ul>
-<p>L’import des routes et des POI qtVlm nécessite Python 3 sur le Pi. Pour le GPS et le vent, saisir l’adresse IP du Pi et le port <strong>10110</strong> sous <strong>Connexions NMEA → Entrants → Sources réseau → TCP</strong>. L’adresse par défaut du Pi du bateau est <code>10.42.0.1</code>. Signal K doit émettre les phrases NMEA 0183 nécessaires.</p>
 <h3>Fichier GRIB personnel</h3>
 <ol>
-<li>Sur la page 2, cocher <strong>Activer la réception qtVlm</strong>. Envoyer le fichier GRIB depuis qtVlm. Le fichier reçu s’affiche sur la page 2.</li>
+<li>Sur la page 3, cocher <strong>Activer la réception qtVlm</strong>. Envoyer le fichier GRIB depuis qtVlm. Le fichier reçu s’affiche sur la page 3.</li>
 <li>Sur la page 1, choisir <strong>Fichier GRIB personnel</strong> dans la liste des fournisseurs, puis cliquer sur <strong>Charger un fichier GRIB</strong> sous la prévision enregistrée.</li>
 <li>Choisir le fichier dans <strong>Fichiers GRIB enregistrés</strong>, puis cliquer sur <strong>Utiliser le fichier</strong>.</li>
 <li>Sélectionner les champs souhaités dans <strong>Données supplémentaires</strong>, puis cliquer à droite sur <strong>Analyser le GRIB</strong>.</li>
 <li>Afficher les valeurs supplémentaires dans le tableau via <strong>Colonnes supplémentaires</strong>.</li>
 </ol>
 <p>Si vous disposez déjà d’un fichier, commencez à l’étape 2. La boîte de dialogue permet de téléverser un fichier, de saisir un chemin absolu sur le Pi ou d’utiliser un lien de téléchargement HTTP(S) direct. Donner un nom au lien pour l’enregistrer comme source.</p>
-<p>Sur la page 2, <strong>Import direct qtVlm</strong> affiche les fichiers GRIB enregistrés avec la date et l’heure d’importation. Pour retirer un fichier, cliquer à droite sur <strong>Supprimer</strong> et confirmer.</p>
+<p>Sur la page 3, <strong>Import direct qtVlm</strong> affiche les fichiers GRIB enregistrés avec la date et l’heure d’importation. Pour retirer un fichier, cliquer à droite sur <strong>Supprimer</strong> et confirmer.</p>
 <p>Le fichier et la prévision calculée sont disponibles hors ligne. L’analyse sur le Pi nécessite <code>libeccodes-tools</code>.</p>
 <p>Bonne navigation/C</p>
+<section>
+<h3>Source de routes AvNav</h3>
+<ol><li>En <strong>page 3, sous qtVlm</strong>, saisissez l’adresse AvNav avec son port. Utilisez <code>http://localhost:8080</code> si AvNav et Signal K sont sur le même Pi ; sinon, indiquez l’adresse et le port de l’autre appareil.</li><li>Cliquez sur <strong>Utiliser l’adresse</strong>. La même adresse peut aussi être enregistrée dans la <strong>configuration du module Signal K</strong>.</li><li>En page 1, choisissez <strong>Source de route → AvNav</strong>.</li><li>Après une modification dans AvNav, actualisez la liste avec <strong>↻</strong>. Les routes importées ne sont pas synchronisées en continu.</li></ol>
+<p>AvNav doit être installé et accessible depuis le Pi Signal K.</p>
+
+<h3>Météo du waypoint dans le temps – page 2</h3><ol>
+<li>En page 1, choisissez une route puis cliquez sur le numéro ou le nom du waypoint dans le tableau. Il est mis en évidence.</li><li>Le bouton <strong>Météo du waypoint dans le temps</strong> sous le nom de la route devient actif et ouvre la page 2. Sans waypoint choisi, il est désactivé.</li><li>La page 2 affiche d’abord le nom de la route et le numéro du waypoint. Choisissez son propre <strong>Fournisseur :</strong>, indépendamment de la page 1. Pour un GRIB personnel, choisissez aussi un fichier enregistré.</li><li>Cliquez sur <strong>Télécharger la météo du waypoint</strong> ou sur Analyser le GRIB. L’ouverture de la page et le choix du fournisseur ne chargent aucune prévision.</li><li>Après une demande réussie, les dates et heures vont de gauche à droite ; paramètres et unités sont disposés en lignes, dans des colonnes séparées. Faites défiler horizontalement pour voir les heures suivantes.</li><li>Cliquez sur une colonne horaire pour la marquer et cliquez à nouveau pour effacer la marque. Utilisez <strong>Actualiser la météo du waypoint</strong> pour une nouvelle demande.</li></ol>
+<p>Aucune ancienne prévision ni date de récupération n’apparaît avant une demande explicite. Une erreur ne produit pas de date de succès. Changer de waypoint, fournisseur ou GRIB efface les résultats.</p><p><strong>Consulté le</strong> indique la fin de la demande explicite, et non le cycle du modèle. Les colonnes donnent les échéances dans le fuseau local de l’appareil. Le service ou le Pi peut réutiliser des grilles existantes. Un GRIB local indique sa date d’analyse.</p><p>Les valeurs manquantes sont <strong>—</strong>. Les valeurs atmosphériques et marines ne sont combinées qu’aux mêmes échéances. Le tableau concerne un seul waypoint et ne change ni progression, ni ETA, ni navigation active. Il n’est pas enregistré comme prévision de la route entière. Les anciennes données de position ou de route ne sont jamais affichées automatiquement. Hors ligne, les demandes enregistrées peuvent être sélectionnées ou un GRIB local analysé.</p>
+</section>
+<section><p>À droite du fournisseur, <strong>Météo récupérée</strong> liste les demandes enregistrées pour ce waypoint et ce fournisseur, avec date et heure. Les demandes réussies sont conservées sur le Pi. Sélectionnez explicitement une demande pour l’afficher ; sa date d’origine est conservée. Les données enregistrées sont disponibles hors ligne.</p><p>En haut à droite : préparation, téléchargement, traitement, enregistrement, fin et erreurs, avec la quantité téléchargée. Le pourcentage concerne le fichier en cours si sa taille totale est connue. Sinon, et pendant le traitement, <strong>— %</strong> est affiché, sans estimation. La fin affiche 100 %. Des grilles existantes peuvent être utilisées sans nouveau téléchargement.</p></section>
 </article>

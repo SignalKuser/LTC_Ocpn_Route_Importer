@@ -280,6 +280,38 @@ Object.assign(translations.de, { 'No new weather download': 'Kein neuer Download
 Object.assign(translations.nl, { 'No new weather download': 'Geen nieuwe download' })
 Object.assign(translations.fr, { 'No new weather download': 'Aucun nouveau téléchargement' })
 Object.assign(translations.gb, { 'No new weather download': 'No new download' })
+Object.assign(translations.de, {
+  'Raster downloaded at': "Heruntergeladen: {date}",
+  'Raster file date': "Dateidatum: {date}",
+  'Saved run file size': "Wetterlauf: {size}",
+  'New data for this run': "Für diesen Lauf neu übertragen: {size}",
+  'Raster file not recorded': "Für diesen Wetterlauf ist keine Rasterdatei zugeordnet.",
+  'Show raster files': "{count} Rasterdateien anzeigen"
+})
+Object.assign(translations.nl, {
+  'Raster downloaded at': "Gedownload: {date}",
+  'Raster file date': "Bestandsdatum: {date}",
+  'Saved run file size': "Weerrun: {size}",
+  'New data for this run': "Nieuw opgehaald voor deze run: {size}",
+  'Raster file not recorded': "Aan deze weerrun is geen rasterbestand gekoppeld.",
+  'Show raster files': "{count} rasterbestanden tonen"
+})
+Object.assign(translations.gb, {
+  'Raster downloaded at': "Downloaded: {date}",
+  'Raster file date': "File date: {date}",
+  'Saved run file size': "Weather run: {size}",
+  'New data for this run': "New data for this run: {size}",
+  'Raster file not recorded': "No raster file was recorded for this weather run.",
+  'Show raster files': "Show {count} raster files"
+})
+Object.assign(translations.fr, {
+  'Raster downloaded at': "Téléchargé le {date}",
+  'Raster file date': "Date du fichier : {date}",
+  'Saved run file size': "Prévision : {size}",
+  'New data for this run': "Nouvelles données téléchargées pour cette prévision : {size}",
+  'Raster file not recorded': "Aucun fichier raster n’est associé à cette prévision.",
+  'Show raster files': "Afficher {count} fichiers raster"
+})
 
 Object.assign(translations.de, {
   COURSE: 'KURS',
@@ -455,6 +487,18 @@ const elements = Object.fromEntries([
 const state = {
   routes: [],
   routeSource: 'signalk',
+  avnavAddress: '',
+  pointSelection: null,
+  pointRequestId: 0,
+  pointEntry: null,
+  pointProvider: '',
+  pointGribId: '',
+  pointError: '',
+  pointMarkedColumn: null,
+  pointRuns: [],
+  pointRunId: '',
+  pointRunListRequest: 0,
+  page: 1,
   gpx: null,
   gpxError: null,
   gpxLocal: [],
@@ -544,15 +588,19 @@ function applyTranslations() {
   renderStoredGribs()
   renderExtraPickers()
   renderRouteTime(state.selectedRoute)
+  if (state.routes.length) renderRouteOptions(elements['route-select'].value)
   for (const option of elements['weather-provider-select'].options) {
     const provider = state.weatherProviders.find(({ id }) => id === option.value)
     if (provider) option.textContent = providerOptionLabel(provider)
   }
   if (elements['help-dialog'].open) loadHelp()
   const snapshot = elements['snapshot-select']
-  if (snapshot.disabled && !snapshot.value && snapshot.options[0]) snapshot.options[0].textContent = t('No saved weather runs')
+  if (state.snapshots.length) renderSnapshotOptions(snapshot.value)
+  else if (snapshot.disabled && !snapshot.value && snapshot.options[0]) snapshot.options[0].textContent = t('No saved weather runs')
+  renderSnapshotRasterDetails()
   if (state.weatherProgress) document.getElementById('weather-progress-text').textContent = state.weatherProgress()
   showDownloadSize(state.downloadBytes)
+  renderPositionForecast()
 }
 
 const extraTranslations = {
@@ -622,8 +670,8 @@ for (const [language, label, current] of [
   Object.assign(translations[language], { 'LTC POLAR DATA DIRECTORY': label, 'CURRENT DATA DIRECTORY': current })
 }
 
-function availableExtras(provider) {
-  if (provider === LOCAL_GRIB) return selectedLocalGrib()?.extras || []
+function availableExtras(provider, gribId = state.localGribId) {
+  if (provider === LOCAL_GRIB) return state.gribLibrary.files.find((file) => file.id === gribId)?.extras || []
   const entry = state.weatherProviders.find(({ id }) => id === provider)
   if (!entry) return []
   const fields = entry.extras || (entry.kind ? [] : SMHI_EXTRAS)
@@ -725,11 +773,13 @@ function updateWindReachLabel() {
 }
 
 function setPage(page) {
-  const pageNumber = page === 2 ? 2 : 1
+  const pageNumber = [1, 2, 3].includes(page) ? page : 1
+  state.page = pageNumber
   document.getElementById('page-one').hidden = pageNumber !== 1
   document.getElementById('page-two').hidden = pageNumber !== 2
+  document.getElementById('page-three').hidden = pageNumber !== 3
   for (const button of document.querySelectorAll('[data-page-action="previous"]')) button.disabled = pageNumber === 1
-  for (const button of document.querySelectorAll('[data-page-action="next"]')) button.disabled = pageNumber === 2
+  for (const button of document.querySelectorAll('[data-page-action="next"]')) button.disabled = pageNumber === 3
   const label = t('Page label', { current: pageNumber })
   elements['page-indicator'].textContent = label
   document.querySelector('.page-indicator-bottom').textContent = label
@@ -737,7 +787,19 @@ function setPage(page) {
   if (pageNumber === 1 && state.ownWind === null) {
     refreshNavigation().catch((error) => setStatus(`Signal-K-Navigationsdaten konnten nicht aktualisiert werden: ${error.message}`))
   }
-  if (pageNumber === 2) refreshRasterCache()
+  if (pageNumber === 3) {
+    refreshRasterCache()
+    refreshAvnavSettings().catch((error) => { document.getElementById('avnav-status').textContent = error.message })
+  }
+  if (pageNumber === 2) {
+    renderPositionForecast()
+    refreshSavedPointRuns().catch((error) => { document.getElementById('point-forecast-status').textContent = error.message })
+  }
+  for (const button of document.querySelectorAll('[data-page-target]')) {
+    const active = Number(button.dataset.pageTarget) === pageNumber
+    button.setAttribute('aria-current', active ? 'page' : 'false')
+    button.classList.toggle('is-current', active)
+  }
 }
 
 function renderProviderCards() {
@@ -874,16 +936,25 @@ async function loadRasterCache() {
   list.replaceChildren(...files.map((file) => {
     const row = document.createElement('li')
     const name = document.createElement('code')
-    name.textContent = file.name.replace(/^(ecmwf-ifs-(?:0p1-)?)(\d{4})(\d{2})(\d{2})(\d{2})(\.grib2)$/i, '$1$2_$3_$4_$5$6')
+    name.textContent = file.name
     name.title = file.name
     const runTime = rasterModelRun(file.name)
     const fileInfo = document.createElement('div')
     fileInfo.append(name)
     if (runTime) {
       const run = document.createElement('small')
-      run.className = 'raster-model-run'
+      run.className = 'raster-file-date'
       run.textContent = `${t('Model run')}: ${new Intl.DateTimeFormat(LOCALES[state.language], { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }).format(runTime)} UTC`
       fileInfo.append(run)
+    }
+    const downloaded = Date.parse(file.downloadedAt)
+    const fileDate = Date.parse(file.fileDate)
+    const date = Number.isFinite(downloaded) ? downloaded : fileDate
+    if (Number.isFinite(date)) {
+      const label = document.createElement('small')
+      label.className = 'raster-file-date'
+      label.textContent = t(Number.isFinite(downloaded) ? 'Raster downloaded at' : 'Raster file date', { date: formatDateTime(new Date(date)) })
+      fileInfo.append(label)
     }
     const size = document.createElement('span')
     size.className = 'raster-file-size'
@@ -903,8 +974,11 @@ async function loadRasterCache() {
 }
 
 function rasterModelRun(filename) {
-  const ukv = filename.match(/^ukv-(\d{4})(\d{2})(\d{2})T(\d{2})00Z-PT(\d+)H00M-/)
-  const grib = filename.match(/^(?:.*-)?(20\d{2})_?(\d{2})_?(\d{2})_?(\d{2})\.grib2$/)
+  const base = filename.split(/[/\\]/).at(-1)
+  const ukv = base.match(/^ukv-(\d{4})(\d{2})(\d{2})T(\d{2})00Z-PT(\d+)H00M-/)
+  const grib = base.match(/^(?:.*-)?(20\d{2})_?(\d{2})_?(\d{2})_?(\d{2})\.grib2$/) ||
+    base.match(/^knmi-HARM43_V1_P1_(20\d{2})(\d{2})(\d{2})(\d{2})\.tar\.grb$/i) ||
+    base.match(/^alaro40l_(20\d{2})(\d{2})(\d{2})(\d{2})_(?:10U|10V|2T|MSLP)\.grb$/i)
   const match = ukv || grib
   if (!match) return null
   const [, year, month, day, hour, offset] = match
@@ -975,6 +1049,9 @@ function showWeatherProgress(message, values = {}, total = null, done = null, fi
   bar.hidden = finished
   if (total === null) bar.removeAttribute('value')
   else { bar.max = total; bar.value = done }
+  const percent = document.getElementById('weather-download-percent')
+  percent.hidden = !message || (finished && total === null)
+  percent.textContent = Number.isFinite(total) && total > 0 && Number.isFinite(done) ? `${Math.round(done / total * 100)} %` : '— %'
   if (!message || message === 'Local weather') showDownloadSize(null)
 }
 
@@ -995,7 +1072,7 @@ function showDownloadSize(bytes) {
 
 function setStatus(message) {
   elements['status-message'].textContent = message
-  document.getElementById('provider-status-message').textContent = document.getElementById('page-two').hidden ? '' : message
+  document.getElementById('provider-status-message').textContent = document.getElementById('page-three').hidden ? '' : message
 }
 
 async function readForecastStream(response, onBytes) {
@@ -1010,7 +1087,7 @@ async function readForecastStream(response, onBytes) {
       for (const line of lines) {
         if (!line) continue
         const event = JSON.parse(line)
-        if (event.bytes > 0 || event.result) onBytes(event.bytes)
+        if (Number.isFinite(event.bytes)) onBytes(event.bytes, event)
         if (event.error) throw Object.assign(new Error(event.error), { statusCode: event.statusCode, retryAfter: event.retryAfter })
         if (event.result) return event.result
       }
@@ -1021,6 +1098,30 @@ async function readForecastStream(response, onBytes) {
   }
 }
 
+async function readJsonProgress(response, onBytes) {
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  const length = Number(response.headers.get('content-length'))
+  const total = Number.isSafeInteger(length) && length > 0 && !response.headers.get('content-encoding') ? length : null
+  let received = 0
+  let text = ''
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      received += value.byteLength
+      text += decoder.decode(value, { stream: true })
+      onBytes(received, { phase: 'download', received, total, percent: total && received <= total ? Math.floor(received / total * 100) : null })
+    }
+    text += decoder.decode()
+    onBytes(received, { phase: 'processing', received, total, percent: null })
+    try { return JSON.parse(text) } catch (error) {
+      if (error instanceof SyntaxError) return null
+      throw error
+    }
+  } finally { reader.releaseLock() }
+}
+
 async function getJson(url, { timeoutMs = 15000, onBytes, method = 'GET' } = {}) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(new Error('Signal K API request timed out')), timeoutMs)
@@ -1029,7 +1130,7 @@ async function getJson(url, { timeoutMs = 15000, onBytes, method = 'GET' } = {})
     if (onBytes && response.ok && response.headers.get('Content-Type')?.startsWith('application/x-ndjson')) {
       return await readForecastStream(response, onBytes)
     }
-    const body = await response.json().catch(() => null)
+    const body = onBytes && response.body ? await readJsonProgress(response, onBytes) : await response.json().catch(() => null)
     if (!response.ok) {
       const reason = body?.message || body?.error || `${response.status} ${response.statusText}`
       const error = new Error(reason)
@@ -1122,7 +1223,7 @@ function updateGribControls() {
   elements['active-grib'].hidden = !local || !selected
   elements['weather-action'].dataset.i18n = local ? 'Evaluate GRIB' : 'Fetch weather'
   elements['weather-action'].textContent = t(elements['weather-action'].dataset.i18n)
-  elements['refresh-button'].disabled = busy || !state.selectedRoute || !state.weatherProvider ||
+  elements['refresh-button'].disabled = state.pointLoading === state.pointRequestId || busy || !state.selectedRoute || !state.weatherProvider ||
     (local && (!selected || state.gribBusy || state.deletingGribFiles.has(selected.id)))
 }
 
@@ -1329,23 +1430,41 @@ function normalizeRoute(routeId, resource) {
   const name = typeof rawName === 'string' && rawName.trim()
     ? rawName.trim()
     : `Route ohne Namen · ${destination} · ${routeId.slice(0, 8)}`
-  const properties = feature.properties
-  // Earlier qtVlm imports stored the route name and the original position on each waypoint.
-  const legacyQtVlm = typeof properties?.name === 'string' && properties.name === name &&
-    !properties?.opencpnRouteGuid && Array.isArray(properties?.waypoints) &&
-    properties.waypoints.length === geometry.coordinates.length &&
-    properties.waypoints.every((waypoint, index) => {
-      const position = waypoint?.position
-      const coordinate = geometry.coordinates[index]
-      return typeof waypoint?.name === 'string' && Array.isArray(position) &&
-        position.length === 2 && position[0] === coordinate[0] && position[1] === coordinate[1]
-    })
-  const origin = properties?.importSource === 'qtVlm' || legacyQtVlm ? 'qtVlm' : 'Ocpn'
+  const origin = RouteTools.routeOrigin(resource)
   return { id: routeId, name, points, timestamp: resource?.timestamp, origin }
 }
 
 function routeLabel(route) {
-  return route.origin ? `${route.name} (${route.origin})` : route.name
+  return `${route.name} (${route.origin || 'Signal K'})`
+}
+
+function optionWithDetail(value, label, detail) {
+  const option = new Option(detail ? `${label} · ${detail}` : label, value)
+  if (detail && CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))')) {
+    const primary = document.createElement('span')
+    primary.className = 'select-option-label'
+    primary.textContent = label
+    const secondary = document.createElement('span')
+    secondary.className = 'select-option-detail'
+    secondary.textContent = detail
+    option.replaceChildren(primary, ' ', secondary)
+  }
+  return option
+}
+
+function renderRouteOptions(selectedId) {
+  const select = elements['route-select']
+  for (const option of [...select.options]) option.remove()
+  if (!state.routes.length) {
+    select.append(new Option(t('No routes found'), ''))
+    return
+  }
+  for (const route of state.routes) {
+    const timestamp = Date.parse(route.timestamp)
+    const detail = Number.isFinite(timestamp) ? formatDateTime(new Date(timestamp)) : ''
+    select.append(optionWithDetail(route.id, routeLabel(route), detail))
+  }
+  select.value = selectedId
 }
 
 function unpackRoutes(payload) {
@@ -1499,11 +1618,11 @@ function parseForecasts(payload) {
   return []
 }
 
-async function loadForecastForPoint(point, provider, requestId, selection, onBytes) {
+async function loadForecastForPoint(point, provider, requestId, selection, onBytes, cacheResult = true, gribId = state.localGribId) {
   const key = forecastCoordinateKey(point)
   if (!provider) {
     const entry = { records: [], fetchedAt: Date.now(), error: t('No provider selected'), provider }
-    if (requestId === state.weatherRequestId) state.weatherCache.set(key, entry)
+    if (cacheResult && requestId === state.weatherRequestId) state.weatherCache.set(key, entry)
     return entry
   }
 
@@ -1516,7 +1635,7 @@ async function loadForecastForPoint(point, provider, requestId, selection, onByt
     })
     const weatherProvider = state.weatherProviders.find((item) => item.id === provider)
     if (provider === LOCAL_GRIB) {
-      params.set('grib', state.localGribId)
+      params.set('grib', gribId)
       params.set('extras', [...selection.atmosphere, ...selection.marine].join(','))
     }
     if (provider === 'ukmo-ukv-netcdf' && state.internetOnline === false) params.set('localOnly', 'true')
@@ -1526,9 +1645,9 @@ async function loadForecastForPoint(point, provider, requestId, selection, onByt
     }
     let payload
     if (weatherProvider?.kind) {
-      payload = await getJson(`${PLUGIN_API}/forecasts/point?${params}`, { timeoutMs: weatherProvider.raster ? 270000 : 90000, onBytes: provider === LOCAL_GRIB ? undefined : onBytes })
+      payload = await getJson(`${PLUGIN_API}/forecasts/point?${params}`, { timeoutMs: weatherProvider.raster ? 270000 : 90000, onBytes })
     } else {
-      payload = { forecasts: parseForecasts(await getJson(`${API_ROOT}/weather/forecasts/point?${params}`)) }
+      payload = { forecasts: parseForecasts(await getJson(`${API_ROOT}/weather/forecasts/point?${params}`, { onBytes })) }
     }
     const records = parseForecasts(payload).map((record) => {
       if (weatherProvider?.kind) return record
@@ -1539,14 +1658,14 @@ async function loadForecastForPoint(point, provider, requestId, selection, onByt
       return { ...record, extras: Object.fromEntries(selection.atmosphere.flatMap((field) => Number.isFinite(values[field]) ? [[field, values[field] * factors[field]]] : [])) }
     })
     if (records.length === 0 && !payload.marine?.length) throw new Error(`Keine Punktvorhersage von ${provider} für diese Koordinate`)
-    const entry = { records, marine: payload.marine, marineError: payload.marineError, fetchedAt: Date.now(), error: '', provider }
-    if (requestId === state.weatherRequestId && provider === state.weatherProvider) {
+    const entry = { records, marine: payload.marine, marineError: payload.marineError, rasterFiles: payload.rasterFiles, fetchedAt: Date.now(), error: '', provider }
+    if (cacheResult && requestId === state.weatherRequestId && provider === state.weatherProvider) {
       state.weatherCache.set(key, entry)
     }
     return entry
   } catch (error) {
     const entry = { records: [], fetchedAt: Date.now(), error: error.message, statusCode: error.statusCode, retryAfter: error.retryAfter, provider }
-    if (requestId === state.weatherRequestId && provider === state.weatherProvider) {
+    if (cacheResult && requestId === state.weatherRequestId && provider === state.weatherProvider) {
       state.weatherCache.set(key, entry)
     }
     return entry
@@ -1595,24 +1714,32 @@ async function loadRouteForecasts(route, provider, requestId) {
     const cached = cachedForecast(point, provider)
     return !cached?.records.length && (provider !== LOCAL_GRIB || !cached?.marine?.length)
   })
-  if (missing.length < route.points.length) await saveWeatherSnapshot(route, provider, requestId)
+  if (missing.length < route.points.length) await saveWeatherSnapshot(route, provider, requestId, transferred)
   const withoutMarine = selection.marine.length ? route.points.filter((point) => !cachedForecast(point, provider)?.marine?.length) : []
   const missingExtras = selection.atmosphere.filter((field) => !points.some((point) =>
     cachedForecast(point, provider)?.records.some((record) => Number.isFinite(record.extras?.[field]))))
   return { missing, rateLimited, withoutMarine, missingExtras }
 }
 
-async function saveWeatherSnapshot(route, provider = state.weatherProvider, requestId = state.weatherRequestId) {
+async function saveWeatherSnapshot(route, provider, requestId, downloadBytes) {
   const points = route.points.map((point) => {
     const entry = cachedForecast(point, provider)
     return { latitude: point.latitude, longitude: point.longitude, name: point.name, records: entry?.records || [], error: entry?.error || '', marine: entry?.marine, marineError: entry?.marineError }
   })
   if (!points.some((point) => point.records.length || (provider === LOCAL_GRIB && point.marine?.length))) return
+  const rasterFiles = new Map()
+  for (const point of route.points) {
+    for (const file of cachedForecast(point, provider)?.rasterFiles || []) {
+      rasterFiles.set(JSON.stringify([file.name, file.bytes, file.fileDate]), file)
+    }
+  }
   try {
     const snapshot = await postJson(`${PLUGIN_API}/snapshots`, {
       routeId: route.id,
       routeName: route.name,
       provider,
+      rasterFiles: [...rasterFiles.values()],
+      downloadBytes,
       points
     })
     if (requestId !== state.weatherRequestId || provider !== state.weatherProvider) return
@@ -1628,14 +1755,40 @@ async function saveWeatherSnapshot(route, provider = state.weatherProvider, requ
   }
 }
 
+function usesRasterFiles(provider) {
+  const source = state.weatherProviders.find(({ id }) => id === provider)
+  return provider === LOCAL_GRIB || (source?.raster && source.extraction !== 'point')
+}
+
+function renderSnapshotOptions(selectedId) {
+  const select = elements['snapshot-select']
+  for (const option of [...select.options]) option.remove()
+  if (!state.snapshots.length) {
+    select.append(new Option(t('No saved weather runs'), ''))
+    return
+  }
+  const format = new Intl.DateTimeFormat(LOCALES[state.language], { dateStyle: 'short', timeStyle: 'short' })
+  for (const item of state.snapshots) {
+    const label = `${format.format(new Date(item.fetchedAt))} · ${item.provider}`
+    const files = item.rasterFiles || []
+    const size = files.length
+      ? formatBytes(files.reduce((bytes, file) => bytes + file.bytes, 0))
+      : !usesRasterFiles(item.provider) && Number.isFinite(item.sizeBytes)
+        ? t('Saved run file size', { size: formatBytes(item.sizeBytes) })
+        : ''
+    select.append(optionWithDetail(item.id, label, size))
+  }
+  select.value = selectedId
+}
+
 async function loadWeatherSnapshots(routeId, preferredId = '', { restore = true, requestId = state.weatherRequestId } = {}) {
   const snapshots = await getJson(`${PLUGIN_API}/snapshots?routeId=${encodeURIComponent(routeId)}`)
   if (requestId !== state.weatherRequestId) return false
   state.snapshots = Array.isArray(snapshots) ? snapshots : []
   const select = elements['snapshot-select']
-  select.replaceChildren()
+  const chosen = state.snapshots.find((item) => item.id === preferredId) || state.snapshots[0]
+  renderSnapshotOptions(chosen?.id || '')
   if (!state.snapshots.length) {
-    select.append(new Option(t('No saved weather runs'), ''))
     select.disabled = true
     elements['delete-snapshot-button'].disabled = true
     state.selectedSnapshotId = ''
@@ -1644,13 +1797,6 @@ async function loadWeatherSnapshots(routeId, preferredId = '', { restore = true,
     updateSnapshotMeta()
     return false
   }
-  for (const item of state.snapshots) {
-    const date = new Date(item.fetchedAt)
-    const option = new Option(`${new Intl.DateTimeFormat(LOCALES[state.language], { dateStyle: 'short', timeStyle: 'short' }).format(date)} · ${item.provider}`, item.id)
-    select.append(option)
-  }
-  const chosen = state.snapshots.find((item) => item.id === preferredId) || state.snapshots[0]
-  select.value = chosen.id
   state.selectedSnapshotId = chosen.id
   select.disabled = false
   elements['delete-snapshot-button'].disabled = false
@@ -1671,6 +1817,7 @@ function updateSnapshotPager() {
 }
 
 function updateSnapshotMeta() {
+  renderSnapshotRasterDetails()
   if (!state.activeSnapshot) {
     elements['snapshot-meta'].textContent = t('No saved run details')
     if (state.snapshotDirectory) elements['snapshot-meta'].textContent += `\n${t('Snapshot storage path', { path: state.snapshotDirectory })}`
@@ -1688,6 +1835,42 @@ function updateSnapshotMeta() {
     current: Math.max(1, state.snapshots.findIndex((item) => item.id === snapshot.id) + 1),
     total: state.snapshots.length
   })}`
+}
+
+function renderSnapshotRasterDetails() {
+  const detail = document.getElementById('snapshot-raster-detail')
+  const snapshot = state.activeSnapshot
+  const files = snapshot?.rasterFiles || []
+  detail.replaceChildren()
+  if (files.length) {
+    const fileLabel = (file) => `${file.name} · ${formatBytes(file.bytes)}`
+    if (files.length === 1) {
+      const file = document.createElement('div')
+      file.textContent = fileLabel(files[0])
+      detail.append(file)
+    } else {
+      const group = document.createElement('details')
+      const summary = document.createElement('summary')
+      summary.textContent = t('Show raster files', { count: files.length })
+      const list = document.createElement('ul')
+      for (const file of files) {
+        const item = document.createElement('li')
+        item.textContent = fileLabel(file)
+        list.append(item)
+      }
+      group.append(summary, list)
+      detail.append(group)
+    }
+    if (Number.isSafeInteger(snapshot.downloadBytes)) {
+      const status = document.createElement('div')
+      status.textContent = snapshot.downloadBytes === 0 ? t('No new weather download')
+        : t('New data for this run', { size: formatBytes(snapshot.downloadBytes) })
+      detail.append(status)
+    }
+  } else if (usesRasterFiles(snapshot?.provider)) {
+    detail.textContent = t('Raster file not recorded')
+  }
+  detail.hidden = !detail.textContent
 }
 
 async function restoreWeatherSnapshot(id) {
@@ -2409,7 +2592,12 @@ async function renderTable() {
       row.dataset.passedLabel = t('Passed suffix')
     }
     const name = document.createElement('td')
-    const waypointName = document.createElement('span')
+    row.classList.toggle('is-position-waypoint', state.pointSelection?.routeId === route.id && state.pointSelection?.index === estimate.index)
+    const waypointName = document.createElement('button')
+    waypointName.type = 'button'
+    waypointName.dataset.positionIndex = String(estimate.index)
+    waypointName.setAttribute('aria-pressed', String(state.pointSelection?.routeId === route.id && state.pointSelection?.index === estimate.index))
+    waypointName.addEventListener('click', (event) => { event.stopPropagation(); selectPositionWaypoint(estimate.point, estimate.index) })
     waypointName.className = 'wp-name'
     waypointName.textContent = estimate.point.name
     const coords = document.createElement('span')
@@ -2572,7 +2760,7 @@ function gpxFiles(source = state.routeSource) {
 }
 
 function updateGpxControls() {
-  const useGpx = state.routeSource !== 'signalk'
+  const useGpx = ['gpx-win', 'gpx-pi'].includes(state.routeSource)
   const usePi = state.routeSource === 'gpx-pi'
   const files = gpxFiles()
   const routes = state.gpx?.routes || []
@@ -2611,7 +2799,7 @@ function updateGpxControls() {
   }))
   elements['route-select'].parentElement.classList.toggle('is-inactive', useGpx)
   elements['route-select'].disabled = useGpx || !state.routes.length
-  elements['delete-route-button'].disabled = useGpx || !state.routes.length
+  elements['delete-route-button'].disabled = useGpx || state.routeSource === 'avnav' || !state.routes.length
   elements['refresh-routes-button'].disabled = useGpx || state.loadingRoutes
   renderGpxLibrary()
 }
@@ -2736,7 +2924,7 @@ async function withGpxLibraryUpdate(update, { reload = false } = {}) {
   try {
     await update()
     const file = preferredGpxFile()
-    if (state.routeSource !== 'signalk' &&
+    if (['gpx-win', 'gpx-pi'].includes(state.routeSource) &&
         (file?.key !== (state.gpxKey || undefined) || (file && (!state.gpx || (reload && file.directory))))) {
       await selectGpxFile(file)
     }
@@ -2796,7 +2984,20 @@ async function changeRouteSource(source) {
   state.gpxKey = localStorage.getItem(`${SETTINGS_KEY}:gpx-file:${source}`) || ''
   localStorage.setItem(`${SETTINGS_KEY}:route-source`, state.routeSource)
   updateGpxControls()
-  if (source !== 'signalk') {
+  resetPositionForecast()
+  state.routeListSequence = (state.routeListSequence || 0) + 1
+  state.routeLoadPromise = null
+  state.loadingRoutes = false
+  state.routes = []
+  for (const option of [...elements['route-select'].options]) option.remove()
+  clearSelectedRoute(t('No suitable routes'))
+  if (source === 'avnav') {
+    const settings = await getJson(`${PLUGIN_API}/avnav`)
+    state.avnavAddress = settings.address
+    document.getElementById('avnav-address').value = settings.address
+    if (settings.address) await loadRoutes()
+    else document.getElementById('avnav-status').textContent = t('Enter AvNav address')
+  } else if (source !== 'signalk') {
     openGpxPicker()
     await selectGpxFile(preferredGpxFile())
   }
@@ -2887,7 +3088,7 @@ function readSettings() {
       localStorage.setItem(`${SETTINGS_KEY}:gpx-file:${previousSource}`, previousKey)
     }
     localStorage.removeItem(`${SETTINGS_KEY}:gpx-file`)
-    state.routeSource = source === 'gpx' ? previousSource : ['gpx-win', 'gpx-pi'].includes(source) ? source : 'signalk'
+    state.routeSource = source === 'gpx' ? previousSource : ['gpx-win', 'gpx-pi', 'avnav'].includes(source) ? source : 'signalk'
     state.gpxKey = localStorage.getItem(`${SETTINGS_KEY}:gpx-file:${state.routeSource}`) || ''
   } catch (error) {
     state.gpxError = t('GPX failed', { error: error.message })
@@ -2946,6 +3147,9 @@ async function loadRoutes(options = {}) {
 }
 
 async function loadRoutesOnce({ quiet = false } = {}) {
+  if (['gpx-win', 'gpx-pi'].includes(state.routeSource)) return false
+  const source = state.routeSource
+  const listSequence = state.routeListSequence || 0
   state.loadingRoutes = true
   const previousRoutes = state.routes
   const previousSelectedId = elements['route-select'].value || localStorage.getItem(`${SETTINGS_KEY}:route`)
@@ -2955,8 +3159,16 @@ async function loadRoutesOnce({ quiet = false } = {}) {
   let resultStatus = ''
   let fetchSucceeded = false
   try {
-    const url = `${API_ROOT}/resources/routes`
-    const routes = unpackRoutes(await getJson(url, { timeoutMs: 10000 }))
+    const url = source === 'avnav' ? `${PLUGIN_API}/avnav/routes` : `${API_ROOT}/resources/routes`
+    if (source === 'avnav' && !state.avnavAddress) {
+      const settings = await getJson(`${PLUGIN_API}/avnav`)
+      state.avnavAddress = settings.address
+      document.getElementById('avnav-address').value = settings.address
+      if (!settings.address) throw new Error(t('Enter AvNav address'))
+    }
+    const payload = await getJson(url, { timeoutMs: 20000 })
+    if (source !== state.routeSource || listSequence !== (state.routeListSequence || 0)) return false
+    const routes = source === 'avnav' ? payload.routes.map(({ name }) => ({ id: `avnav:${name}`, name: name.replace(/\.gpx$/i, ''), avnavFile: name, origin: 'AvNav' })) : unpackRoutes(payload)
     fetchSucceeded = true
     const sortedRoutes = routes.sort((a, b) => a.name.localeCompare(b.name, LOCALES[state.language]))
     const oldById = new Map(previousRoutes.map((route) => [route.id, route]))
@@ -2964,27 +3176,16 @@ async function loadRoutesOnce({ quiet = false } = {}) {
     const removed = previousRoutes.filter((route) => !sortedRoutes.some((current) => current.id === route.id))
     const selectedChanged = sortedRoutes.some((route) => route.id === previousSelectedId && JSON.stringify(route) !== JSON.stringify(oldById.get(route.id)))
     state.routes = sortedRoutes
-    const usingSignalK = state.routeSource === 'signalk'
-    elements['route-select'].replaceChildren()
+    const usingSignalK = ['signalk', 'avnav'].includes(state.routeSource)
+    const selected = state.routes.find((route) => route.id === previousSelectedId) || state.routes[0]
+    renderRouteOptions(selected?.id || '')
     if (state.routes.length === 0) {
-      const option = document.createElement('option')
-      option.value = ''
-      option.textContent = t('No routes found')
-      elements['route-select'].append(option)
       if (usingSignalK) {
         clearSelectedRoute(t('No suitable routes'))
         if (!quiet) resultStatus = t('No suitable routes')
       }
     } else {
-      for (const route of state.routes) {
-        const option = document.createElement('option')
-        option.value = route.id
-        option.textContent = routeLabel(route)
-        elements['route-select'].append(option)
-      }
-      const selected = state.routes.find((route) => route.id === previousSelectedId) || state.routes[0]
-      elements['route-select'].value = selected.id
-      if (usingSignalK && (selected.id !== state.selectedRoute?.id || selectedChanged)) {
+      if (usingSignalK && (source === 'avnav' || selected.id !== state.selectedRoute?.id || selectedChanged)) {
         routeToSelect = { id: selected.id }
       }
       if (usingSignalK && !quiet) {
@@ -2998,24 +3199,38 @@ async function loadRoutesOnce({ quiet = false } = {}) {
       }
     }
   } catch (error) {
-    if (state.routeSource === 'signalk') {
+    if (source === state.routeSource && listSequence === (state.routeListSequence || 0)) {
+      clearSelectedRoute(t('No suitable routes'))
+      state.routes = []
+      renderRouteOptions('')
       resultStatus = t('Route refresh failed', { error: error.message })
       if (!previousRoutes.length) renderEmpty(resultStatus, true)
     }
   } finally {
-    state.loadingRoutes = false
-    elements['refresh-routes-button'].classList.remove('is-loading')
-    updateGpxControls()
+    if (source === state.routeSource && listSequence === (state.routeListSequence || 0)) {
+      state.loadingRoutes = false
+      elements['refresh-routes-button'].classList.remove('is-loading')
+      updateGpxControls()
+    }
   }
   if (resultStatus) setStatus(resultStatus)
-  if (routeToSelect) await selectRoute(routeToSelect.id)
+  if (source === state.routeSource && listSequence === (state.routeListSequence || 0) && routeToSelect) await selectRoute(routeToSelect.id)
   return fetchSucceeded
 }
 
 async function selectRoute(id) {
-  if (state.routeSource !== 'signalk') return
-  const route = state.routes.find((item) => item.id === id)
+  if (!['signalk', 'avnav'].includes(state.routeSource)) return
+  let route = state.routes.find((item) => item.id === id)
   if (!route) return
+  if (state.routeSource === 'avnav') {
+    const address = state.avnavAddress
+    clearSelectedRoute(t('Loading route weather'))
+    const result = await getJson(`${PLUGIN_API}/avnav/route?${new URLSearchParams({ name: route.avnavFile })}`, { timeoutMs: 20000 })
+    if (state.routeSource !== 'avnav' || state.avnavAddress !== address || elements['route-select'].value !== id) return
+    const gpx = parseGpx(result.text, result.name)
+    if (gpx.routes.length !== 1) throw new Error(t('AvNav single route expected'))
+    route = { ...gpx.routes[0], id: `gpx-avnav-${encodeURIComponent(address)}-${gpx.routes[0].id}`, origin: 'AvNav' }
+  }
   localStorage.setItem(`${SETTINGS_KEY}:route`, id)
   await activateRoute(route)
 }
@@ -3030,7 +3245,7 @@ function clearRouteWeather() {
   state.weatherFetchedAt = null
   state.snapshots = []
   state.selectedSnapshotId = ''
-  elements['snapshot-select'].replaceChildren(new Option(t('No saved weather runs'), ''))
+  renderSnapshotOptions('')
   elements['snapshot-select'].disabled = true
   elements['delete-snapshot-button'].disabled = true
   updateSnapshotPager()
@@ -3041,6 +3256,7 @@ function clearRouteWeather() {
 function clearSelectedRoute(message) {
   clearRouteWeather()
   state.selectedRoute = null
+  resetPositionForecast()
   elements['route-title'].textContent = t('No route selected')
   renderRouteTime(null)
   elements['reset-route-progress'].disabled = true
@@ -3055,6 +3271,7 @@ async function activateRoute(route) {
   clearRouteWeather()
   const requestId = state.weatherRequestId
   state.selectedRoute = route
+  resetPositionForecast()
   updateGribControls()
   elements['route-title'].textContent = routeLabel(route)
   renderRouteTime(route)
@@ -3396,6 +3613,8 @@ async function savePolarDirectory() {
 }
 
 function bindEvents() {
+  bindPositionEvents()
+  bindAvnavEvents()
   elements['forecast-rows'].addEventListener('click', (event) => {
     const row = event.target.closest('tr[data-waypoint-key]')
     if (!row) return
@@ -3438,7 +3657,7 @@ function bindEvents() {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings))
     if (state.selectedRoute) renderTable()
   })
-  elements['route-select'].addEventListener('change', (event) => selectRoute(event.target.value))
+  elements['route-select'].addEventListener('change', (event) => selectRoute(event.target.value).catch((error) => setStatus(error.message)))
   elements['refresh-routes-button'].addEventListener('click', () => loadRoutes().catch((error) => setStatus(`Routenaktualisierung fehlgeschlagen: ${error.message}`)))
   elements['delete-route-button'].addEventListener('click', () => openDeleteDialog('routes'))
   elements['snapshot-select'].addEventListener('change', async (event) => {
@@ -3531,7 +3750,7 @@ function bindEvents() {
   })
   elements['hide-raster-providers'].addEventListener('change', () => loadWeatherProviders().catch((error) => setStatus(error.message)))
   for (const button of document.querySelectorAll('[data-page-action]')) {
-    button.addEventListener('click', () => setPage(button.dataset.pageAction === 'next' ? 2 : 1))
+    button.addEventListener('click', () => setPage(button.dataset.pageAction === 'next' ? state.page + 1 : state.page - 1))
   }
   elements['provider-cards'].addEventListener('click', (event) => {
     const target = event.target
@@ -3561,6 +3780,7 @@ function bindEvents() {
   document.querySelector('.eta-panel').addEventListener('toggle', saveLocalSettings)
 }
 
+installPositionTranslations()
 readSettings()
 state.localGribId = localStorage.getItem(`${SETTINGS_KEY}:local-grib`) || ''
 bindEvents()
@@ -3568,7 +3788,7 @@ refreshGribLibrary().catch((error) => setStatus(error.message))
 refreshQtVlm()
 setInterval(refreshQtVlm, 4000)
 refreshGpxLibrary().then(() => {
-  if (state.routeSource !== 'signalk' && !state.gpx && !state.gpxError) return selectGpxFile(preferredGpxFile())
+  if (['gpx-win', 'gpx-pi'].includes(state.routeSource) && !state.gpx && !state.gpxError) return selectGpxFile(preferredGpxFile())
 }).catch((error) => setStatus(error.message))
 setPage(Number(localStorage.getItem(`${SETTINGS_KEY}:page`)) || 1)
 renderProviderCards()

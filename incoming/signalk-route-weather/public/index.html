@@ -4,16 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#073b4c">
-    <title>LTC_Ocpn_Route_Importer v.1.1.47 · Signal K</title>
+    <title>LTC_WeatherRoute_Importer v.1.1.52 · Signal K</title>
     <link rel="icon" href="assets/icons/route-sender-toolbar.png" type="image/png">
-    <link rel="stylesheet" href="app.css?v=1.1.47">
-    <script src="app.js?v=1.1.47" defer></script>
+    <link rel="stylesheet" href="app.css?v=1.1.52">
+    <script src="route-tools.js?v=1.1.52" defer></script>
+    <script src="position-view.js?v=1.1.52" defer></script>
+    <script src="app.js?v=1.1.52" defer></script>
   </head>
   <body>
     <header class="masthead">
       <a class="brand" href="#top" aria-label="Route Weather Startseite">
         <img src="assets/icons/route-sender-toolbar.png" alt="" width="42" height="42">
-        <span><strong>LTC_Ocpn_Route_Importer</strong></span>
+        <span><strong>LTC_WeatherRoute_Importer</strong></span>
       </a>
       <div class="mast-tools">
         <label class="language-picker"><span class="sr-only" data-i18n="Language">Sprache</span><select id="language-select" aria-label="Sprache"><option value="de">DE</option><option value="nl">NL</option><option value="fr">FR</option><option value="gb">GB</option></select></label>
@@ -24,18 +26,23 @@
             <span id="weather-progress-text" role="status"></span>
             <div class="weather-progress-meter">
               <progress id="weather-progress-bar" aria-labelledby="weather-progress-text"></progress>
-              <span id="weather-download-size" hidden></span>
+              <span id="weather-download-size" hidden></span><span id="weather-download-percent" hidden></span>
             </div>
           </div>
         </div>
-        <span class="version-tag" id="app-version">v1.1.47</span>
+        <span class="version-tag" id="app-version">v1.1.52</span>
       </div>
     </header>
 
     <main id="top">
       <nav class="page-pager" aria-label="Seitennavigation">
         <button type="button" class="small-button" data-page-action="previous" disabled aria-label="Vorherige Seite" data-i18n="Page previous">← Zurück</button>
-        <span id="page-indicator">Seite 1 von 2</span>
+        <span id="page-indicator">Seite 1 von 3</span>
+        <div class="page-direct-links" role="group" aria-label="Seite direkt wählen" data-i18n-aria-label="Direct page navigation">
+          <button type="button" class="small-button" data-page-target="1" data-i18n="Page one">Seite 1</button>
+          <button type="button" class="small-button" data-page-target="2" data-i18n="Page two">Seite 2</button>
+          <button type="button" class="small-button" data-page-target="3" data-i18n="Page three">Seite 3</button>
+        </div>
         <button type="button" class="small-button" data-page-action="next" aria-label="Nächste Seite" data-i18n="Page next">Weiter →</button>
       </nav>
       <div id="page-one">
@@ -48,6 +55,7 @@
           <label for="route-select" data-i18n="ROUTE">ROUTE</label>
           <div class="route-select-row">
             <select id="route-select" disabled>
+              <button type="button"><selectedcontent></selectedcontent></button>
               <option value="" data-i18n="Loading routes …">Routen werden geladen …</option>
             </select>
             <button id="refresh-routes-button" class="small-button route-refresh-button" type="button" disabled title="Routen aus Signal K neu laden" aria-label="Routen aus Signal K neu laden" data-i18n-title="Reload routes" data-i18n-aria-label="Reload routes">↻</button>
@@ -55,7 +63,7 @@
           </div>
           <div class="gpx-controls">
             <label for="route-source" class="route-source" data-i18n="Route source">Routenquelle</label>
-            <select id="route-source"><option value="signalk">Signal K</option><option value="gpx-win">GPX (Win)</option><option value="gpx-pi">GPX (Pi)</option></select>
+            <select id="route-source"><option value="signalk">Signal K</option><option value="avnav">AvNav</option><option value="gpx-win">GPX (Win)</option><option value="gpx-pi">GPX (Pi)</option></select>
             <button id="choose-gpx" type="button" class="small-button" data-i18n="Choose GPX">GPX-Datei wählen</button>
             <input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" multiple hidden>
             <div id="gpx-files" class="gpx-files" role="group" data-i18n-aria-label="GPX files" aria-label="GPX-Dateien"></div>
@@ -81,7 +89,8 @@
             <span data-i18n="SAVED WEATHER RUN">GESPEICHERTER WETTERLAUF</span>
             <small id="snapshot-page" class="snapshot-page">Wetterlauf 0 von 0</small>
           </span>
-          <span class="snapshot-row"><select id="snapshot-select" aria-labelledby="snapshot-heading" disabled><option value="">Noch kein gespeicherter Lauf</option></select><button id="delete-snapshot-button" class="small-button delete-button" type="button" disabled data-i18n="Delete">Löschen</button></span>
+          <span class="snapshot-row"><select id="snapshot-select" aria-labelledby="snapshot-heading" disabled><button type="button"><selectedcontent></selectedcontent></button><option value="">Noch kein gespeicherter Lauf</option></select><button id="delete-snapshot-button" class="small-button delete-button" type="button" disabled data-i18n="Delete">Löschen</button></span>
+          <div id="snapshot-raster-detail" aria-live="polite" hidden></div>
           <div class="grib-control">
             <button id="open-grib" class="small-button" type="button" data-i18n="Load GRIB file" disabled>GRIB-Datei laden</button>
             <small id="active-grib" hidden></small>
@@ -145,6 +154,7 @@
           <div>
             <h2 id="route-title">Noch keine Route ausgewählt</h2>
             <p id="route-time" class="route-time" hidden></p>
+            <button id="open-point-forecast" class="small-button waypoint-weather-button" type="button" disabled data-i18n="Waypoint weather over time">Wegpunktwetter über Zeit</button>
           </div>
           <div class="route-summary-controls">
             <div class="waypoint-radius">
@@ -244,6 +254,32 @@
       </div>
 
       <section id="page-two" class="provider-page" hidden>
+        <div class="intro"><h1 id="point-heading">Wetter am Wegpunkt</h1></div>
+        <section class="position-forecast-panel">
+          <p id="point-location"></p>
+          <div class="point-provider-controls">
+            <label for="point-provider-select"><span data-i18n="Point provider label">Provider:</span>
+              <select id="point-provider-select"><option value="" data-i18n="Choose point provider">Provider für Wegpunktwetter wählen</option></select>
+            </label>
+            <label for="point-run-select"><span data-i18n="Saved point weather">Abgerufenes Wetter</span>
+              <select id="point-run-select" disabled><option value="" data-i18n="Choose saved point weather">Gespeicherten Abruf wählen</option></select>
+            </label>
+            <label id="point-grib-label" for="point-grib-select" data-i18n="Saved GRIB files" hidden>Gespeicherte GRIB-Dateien</label>
+            <select id="point-grib-select" hidden></select>
+          </div>
+          <p id="point-provider" hidden></p>
+          <div class="point-actions">
+            <button id="choose-point-waypoint" type="button" class="small-button" data-i18n="Choose position on page one">Wegpunkt auf Seite 1 wählen</button>
+            <button id="refresh-point-forecast" type="button" class="small-button" disabled data-i18n="Download waypoint weather">Wegpunktwetter downloaden</button>
+          </div>
+          <p id="point-explanation" hidden data-i18n="Position forecast explanation">Alle verfügbaren Wettergrößen des gewählten Anbieters. Zeiten entsprechen den gelieferten Vorhersageschritten, angezeigt in Ortszeit des Geräts. Fehlende Einzelwerte: —.</p>
+          <p id="point-forecast-status" role="status"></p>
+        </section>
+        <div class="point-table-scroll" id="point-table-wrap" hidden tabindex="0" role="region" aria-label="Positionsvorhersage" data-i18n-aria-label="Position forecast">
+          <table id="point-forecast-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </section>
+      <section id="page-three" class="provider-page" hidden>
         <div class="intro">
           <p class="eyebrow">SIGNAL K · WETTERDIENSTE</p>
           <h1 data-i18n="Provider page title">Wetteranbieter und Zugang</h1>
@@ -272,11 +308,23 @@
           <ul id="qtvlm-history" class="raster-cache-files"></ul>
           <ul id="qtvlm-barriers" class="raster-cache-files"></ul>
         </section>
+        <section id="avnav-controls" class="raster-storage avnav-controls" aria-labelledby="avnav-title">
+            <h2 id="avnav-title">AvNav</h2>
+            <label for="avnav-address" data-i18n="AvNav address">AvNav-Adresse mit Port</label>
+            <input id="avnav-address" type="url" placeholder="http://localhost:8080" aria-describedby="avnav-status">
+            <button id="save-avnav" type="button" class="small-button" data-i18n="Use AvNav address">Adresse übernehmen</button>
+            <small id="avnav-status" role="status"></small>
+        </section>
       </section>
 
       <nav class="page-pager page-pager-bottom" aria-label="Seitennavigation">
         <button type="button" class="small-button" data-page-action="previous" disabled aria-label="Vorherige Seite" data-i18n="Page previous">← Zurück</button>
-        <span class="page-indicator-bottom">Seite 1 von 2</span>
+        <span class="page-indicator-bottom">Seite 1 von 3</span>
+        <div class="page-direct-links" role="group" aria-label="Seite direkt wählen" data-i18n-aria-label="Direct page navigation">
+          <button type="button" class="small-button" data-page-target="1" data-i18n="Page one">Seite 1</button>
+          <button type="button" class="small-button" data-page-target="2" data-i18n="Page two">Seite 2</button>
+          <button type="button" class="small-button" data-page-target="3" data-i18n="Page three">Seite 3</button>
+        </div>
         <button type="button" class="small-button" data-page-action="next" aria-label="Nächste Seite" data-i18n="Page next">Weiter →</button>
       </nav>
     </main>
@@ -341,7 +389,7 @@
       </form>
     </dialog>
     <dialog id="help-dialog" aria-labelledby="help-title">
-      <header class="help-header"><div><h2 id="help-title" data-i18n="Help">Hilfe</h2><small>LTC_Ocpn_Route_Importer <span id="help-version"></span></small></div><form method="dialog"><button class="small-button" data-i18n="Close help">Schließen</button></form></header>
+      <header class="help-header"><div><h2 id="help-title" data-i18n="Help">Hilfe</h2><small>LTC_WeatherRoute_Importer <span id="help-version"></span></small></div><form method="dialog"><button class="small-button" data-i18n="Close help">Schließen</button></form></header>
       <p id="help-status" role="status" hidden></p>
       <div id="help-content"></div>
     </dialog>

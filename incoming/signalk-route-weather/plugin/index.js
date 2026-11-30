@@ -12,11 +12,14 @@ const { fetchUkvRaster } = require('./ukv-netcdf')
 const { createGribLibrary, MAX_GRIB_BYTES } = require('./local-grib')
 const { createReceiver } = require('./qtvlm')
 const { storeQtVlm } = require('./qtvlm-storage')
+const { avnavUrl, createAvnavClient } = require('./avnav')
+const { createPointRuns } = require('./point-runs')
+const { describeRasterFile, downloadMetadataSuffix, uniqueRasterFiles } = require('./raster-file')
 
 const PLUGIN_ID = 'signalk-route-weather'
 const { version: PACKAGE_VERSION, signalk: { displayName: DISPLAY_NAME } } = require('../package.json')
 const LTC_SCHEMA = 'ltc-speech2polardata-2'
-const DEFAULTS = { polarDirectory: '', currentDirectory: '', gpxDirectory: '', providerKeys: {}, metNoContact: '', gribSources: [], qtVlmEnabled: false }
+const DEFAULTS = { polarDirectory: '', currentDirectory: '', gpxDirectory: '', avnavAddress: '', providerKeys: {}, metNoContact: '', gribSources: [], qtVlmEnabled: false }
 const MAX_GPX_BYTES = 2 * 1024 * 1024
 const MAX_QTVLM_TRACK_BYTES = 16 * 1024 * 1024
 const DIRECT_PROVIDERS = [
@@ -113,6 +116,7 @@ module.exports = function routeWeatherPlugin(app) {
   let trackDirectory
   let barrierDirectory
   let grib
+  let pointRuns
   let running = false
   let qtVlmEnabled = false
   let importSequence = 0
@@ -146,9 +150,13 @@ module.exports = function routeWeatherPlugin(app) {
   }
 
   function saveQtVlmOption(enabled) {
+    return savePluginConfiguration({ qtVlmEnabled: enabled })
+  }
+
+  function savePluginConfiguration(patch) {
     const configuration = app.readPluginOptions()?.configuration || {}
     return new Promise((resolve, reject) => {
-      app.savePluginOptions({ ...configuration, qtVlmEnabled: enabled }, (error) => {
+      app.savePluginOptions({ ...configuration, ...patch }, (error) => {
         if (error) reject(error)
         else resolve()
       })
@@ -162,9 +170,9 @@ module.exports = function routeWeatherPlugin(app) {
       const fullPath = path.join(directory, entry.name)
       if (entry.isSymbolicLink()) continue
       if (entry.isDirectory()) entries.push(...listRasterCache(fullPath, relativePath))
-      else if (entry.isFile() && !entry.name.endsWith('.part')) {
+      else if (entry.isFile() && !entry.name.endsWith('.part') && !entry.name.endsWith(downloadMetadataSuffix)) {
         try {
-          entries.push({ name: relativePath, directory: false, bytes: fs.statSync(fullPath).size })
+          entries.push({ ...describeRasterFile(fullPath, relativePath), directory: false })
         } catch (error) {
           if (error.code !== 'ENOENT') throw error
         }
@@ -184,6 +192,7 @@ module.exports = function routeWeatherPlugin(app) {
     fs.mkdirSync(barrierDirectory, { recursive: true })
     grib = createGribLibrary(path.join(dataDirectory, 'local-grib'))
     fs.mkdirSync(snapshotDirectory, { recursive: true })
+    pointRuns = createPointRuns(path.join(dataDirectory, 'waypoint-weather-runs'))
     if (!fs.existsSync(settingsFile)) return
 
     const saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8'))
@@ -194,6 +203,7 @@ module.exports = function routeWeatherPlugin(app) {
       ...DEFAULTS,
       polarDirectory: saved.polarDirectory,
       currentDirectory: saved.currentDirectory || '',
+      avnavAddress: typeof saved.avnavAddress === 'string' ? saved.avnavAddress : '',
       gpxDirectory: typeof saved.gpxDirectory === 'string' ? saved.gpxDirectory : '',
       providerKeys: saved.providerKeys && typeof saved.providerKeys === 'object' && !Array.isArray(saved.providerKeys) ? saved.providerKeys : {},
       metNoContact: typeof saved.metNoContact === 'string' ? saved.metNoContact : '',
@@ -298,7 +308,9 @@ module.exports = function routeWeatherPlugin(app) {
         const id = name.slice(0, -5)
         try {
           const snapshot = readSnapshot(id)
-          return snapshot.routeId === routeId ? [{ ...snapshot, id }] : []
+          if (snapshot.routeId !== routeId) return []
+          const sizeBytes = fs.statSync(path.join(snapshotDirectory, name)).size
+          return [{ ...snapshot, id, sizeBytes }]
         } catch (error) {
           if (error.code === 'ENOENT') return []
           throw error
@@ -332,7 +344,7 @@ module.exports = function routeWeatherPlugin(app) {
     }
   }
 
-  async function fetchForecast(provider, latitude, longitude, onBytes, localOnly, requestedExtras) {
+  async function fetchForecast(provider, latitude, longitude, onBytes, localOnly, requestedExtras, onFile) {
     const lat = Number(latitude)
     const lon = Number(longitude)
     if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) {
@@ -346,20 +358,21 @@ module.exports = function routeWeatherPlugin(app) {
       throw error
     }
     const extras = selectedFields(requestedExtras, Object.hasOwn(ATMOSPHERIC_EXTRAS, provider) ? ATMOSPHERIC_EXTRAS[provider] : [])
+    const rasterDirectory = path.join(path.dirname(snapshotDirectory), 'raster-cache')
     if (provider === 'dmi-grib') return fetchDmiHarmonieForecast(lat, lon, onBytes, extras)
     if (provider === 'ukmo-ukv-netcdf') {
-      const records = await fetchUkvRaster(path.join(path.dirname(snapshotDirectory), 'raster-cache'), lat, lon, onBytes, localOnly)
+      const records = await fetchUkvRaster(rasterDirectory, lat, lon, onBytes, localOnly, onFile)
       if (records.length === 0) {
         throw Object.assign(new Error('Met Office UKV has no usable forecast at this waypoint and time'), { statusCode: 404 })
       }
       return records
     }
-    if (provider === 'fmi-grib') return fetchFmiForecast(path.join(path.dirname(snapshotDirectory), 'raster-cache'), lat, lon, onBytes)
+    if (provider === 'fmi-grib') return fetchFmiForecast(rasterDirectory, lat, lon, onBytes, onFile)
     if (provider === 'ecmwf-grib' || provider === 'ecmwf-01-grib') {
-      return fetchEcmwfForecast(path.join(path.dirname(snapshotDirectory), 'raster-cache'), lat, lon, onBytes, provider === 'ecmwf-01-grib' ? '0p1' : '0p25', extras.includes('cloud'))
+      return fetchEcmwfForecast(rasterDirectory, lat, lon, onBytes, provider === 'ecmwf-01-grib' ? '0p1' : '0p25', extras.includes('cloud'), onFile)
     }
     if (['dwd-grib', 'knmi-grib', 'kmi-grib', 'meteo-france-grib', 'noaa-gfs025'].includes(provider)) {
-      return fetchRegionalForecast(provider, path.join(path.dirname(snapshotDirectory), 'raster-cache'), lat, lon, settings.providerKeys[provider], onBytes, extras)
+      return fetchRegionalForecast(provider, rasterDirectory, lat, lon, settings.providerKeys[provider], onBytes, extras, onFile)
     }
     const openMeteo = Object.hasOwn(OPEN_METEO_MODELS, provider) ? OPEN_METEO_MODELS[provider] : null
     const hourlyFields = ['temperature_2m', 'pressure_msl', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'weather_code']
@@ -375,7 +388,7 @@ module.exports = function routeWeatherPlugin(app) {
       throw error
     }
     const response = await fetch(url, {
-        headers: { Accept: 'application/json', 'User-Agent': `LTC_Ocpn_Route_Importer/${PACKAGE_VERSION} (${settings.metNoContact || 'Signal K route weather app'})` },
+        headers: { Accept: 'application/json', 'User-Agent': `LTC_WeatherRoute_Importer/${PACKAGE_VERSION} (${settings.metNoContact || 'Signal K route weather app'})` },
       signal: AbortSignal.timeout(20000)
     })
     requireResponse(response, provider)
@@ -542,6 +555,10 @@ module.exports = function routeWeatherPlugin(app) {
     description: 'Route weather forecasts with persistent runs and optional LTC polar/current coverage.',
     start(configuration = {}) {
       loadSettings()
+      if (configuration.avnavAddress !== undefined) {
+        const address = configuration.avnavAddress ? avnavUrl(configuration.avnavAddress.trim()).href : ''
+        if (address !== settings.avnavAddress) saveSettings({ ...settings, avnavAddress: address })
+      }
       running = true
       updateQtVlmReceiver(configuration.qtVlmEnabled ?? settings.qtVlmEnabled)
       if (configuration.qtVlmEnabled === undefined && settings.qtVlmEnabled) {
@@ -559,7 +576,8 @@ module.exports = function routeWeatherPlugin(app) {
       return {
         type: 'object',
         properties: {
-          qtVlmEnabled: { type: 'boolean', title: 'Enable qtVlm receiver (port 5555)', default: qtVlmEnabled }
+          qtVlmEnabled: { type: 'boolean', title: 'Enable qtVlm receiver (port 5555)', default: qtVlmEnabled },
+          avnavAddress: { type: 'string', title: 'AvNav address including port', default: settings.avnavAddress }
         }
       }
     },
@@ -567,6 +585,15 @@ module.exports = function routeWeatherPlugin(app) {
       return openApi
     },
     registerWithRouter(router) {
+      router.access('readonly').get('/point-runs', (req, res) => {
+        try { res.json(pointRuns.list(req.query)) } catch (error) { sendError(res, error) }
+      })
+      router.access('readonly').get('/point-runs/:id', (req, res) => {
+        try { res.json(pointRuns.read(req.params.id)) } catch (error) { sendError(res, error) }
+      })
+      router.access('readwrite').post('/point-runs', (req, res) => {
+        try { res.status(201).json(pointRuns.save(req.body || {})) } catch (error) { sendError(res, error) }
+      })
       router.access('readonly').get('/version', (_req, res) => {
         res.status(200).json({ packageVersion: PACKAGE_VERSION, appVersion: PACKAGE_VERSION, snapshotDirectory })
       })
@@ -649,6 +676,31 @@ module.exports = function routeWeatherPlugin(app) {
             chunks.push(chunk)
           }
           res.status(201).json(await grib.save(Buffer.concat(chunks, size), req.query.name))
+        } catch (error) { sendError(res, error) }
+      })
+
+      router.access('readonly').get('/avnav', (_req, res) => {
+        res.json({ address: settings.avnavAddress })
+      })
+      router.access('readwrite').put('/avnav', async (req, res) => {
+        try {
+          if (typeof req.body?.address !== 'string') return res.status(400).json({ error: 'Enter an AvNav address' })
+          const address = req.body.address.trim() ? avnavUrl(req.body.address.trim()).href : ''
+          await savePluginConfiguration({ avnavAddress: address })
+          saveSettings({ ...settings, avnavAddress: address })
+          res.json({ address })
+        } catch (error) { sendError(res, error) }
+      })
+      router.access('readonly').get('/avnav/routes', async (_req, res) => {
+        try {
+          if (!settings.avnavAddress) return res.status(400).json({ error: 'Configure the AvNav address first' })
+          res.json({ routes: await createAvnavClient(settings.avnavAddress).list() })
+        } catch (error) { sendError(res, error) }
+      })
+      router.access('readonly').get('/avnav/route', async (req, res) => {
+        try {
+          if (!settings.avnavAddress) return res.status(400).json({ error: 'Configure the AvNav address first' })
+          res.json(await createAvnavClient(settings.avnavAddress).download(req.query.name))
         } catch (error) { sendError(res, error) }
       })
 
@@ -765,11 +817,9 @@ module.exports = function routeWeatherPlugin(app) {
             return res.status(404).json({ error: 'Raster cache file not found' })
           }
           for (const file of files) {
-            try {
-              fs.unlinkSync(path.join(directory, file.name))
-            } catch (error) {
-              if (error.code !== 'ENOENT') throw error
-            }
+            const filename = path.join(directory, file.name)
+            fs.rmSync(filename, { force: true })
+            fs.rmSync(filename + downloadMetadataSuffix, { force: true })
           }
           res.status(200).json({ deleted: true, directory })
         } catch (error) {
@@ -921,15 +971,18 @@ module.exports = function routeWeatherPlugin(app) {
           res.write(`${JSON.stringify(event)}\n`)
           res.flush?.()
         }
-        const onBytes = streaming ? (count) => {
+        const onBytes = streaming ? (count, detail) => {
           bytes += count
           const now = Date.now()
-          if (now - lastUpdate >= 100) {
-            sendEvent({ bytes })
+          if (now - lastUpdate >= 100 || detail?.phase === 'processing') {
+            sendEvent({ bytes, ...detail })
             lastUpdate = now
           }
         } : undefined
-        if (streaming) res.set('Content-Type', 'application/x-ndjson').set('Cache-Control', 'no-store')
+        if (streaming) {
+          res.set('Content-Type', 'application/x-ndjson').set('Cache-Control', 'no-store')
+          sendEvent({ bytes: 0, phase: 'preparing', percent: null })
+        }
         try {
           const provider = String(req.query.provider || '')
           if (provider === 'local-grib') {
@@ -944,8 +997,18 @@ module.exports = function routeWeatherPlugin(app) {
             else res.json(result)
             return
           }
-          const records = await fetchForecast(provider, req.query.lat, req.query.lon, onBytes, String(req.query.localOnly) === 'true', req.query.extras)
+          const rasterFiles = []
+          const rasterDirectory = path.join(path.dirname(snapshotDirectory), 'raster-cache')
+          const onFile = (filename) => {
+            try {
+              rasterFiles.push(describeRasterFile(filename, path.relative(rasterDirectory, filename)))
+            } catch (error) {
+              if (error.code !== 'ENOENT') throw error
+            }
+          }
+          const records = await fetchForecast(provider, req.query.lat, req.query.lon, onBytes, String(req.query.localOnly) === 'true', req.query.extras, onFile)
           const result = { forecasts: records, provider, fetchedAt: new Date().toISOString() }
+          if (rasterFiles.length) result.rasterFiles = rasterFiles
           if (provider === 'open-meteo' && req.query.marine) {
             try {
               result.marine = await fetchMarineForecast(req.query.lat, req.query.lon, req.query.marine, onBytes)
@@ -977,7 +1040,9 @@ module.exports = function routeWeatherPlugin(app) {
         try {
           const routeId = String(req.query.routeId || '')
           const items = routeSnapshots(routeId)
-            .map(({ id, routeId: savedRouteId, routeName, provider, fetchedAt }) => ({ id, routeId: savedRouteId, routeName, provider, fetchedAt }))
+            .map(({ id, routeId: savedRouteId, routeName, provider, fetchedAt, sizeBytes, rasterFiles, downloadBytes }) => ({
+              id, routeId: savedRouteId, routeName, provider, fetchedAt, sizeBytes, rasterFiles, downloadBytes
+            }))
             .sort((a, b) => Date.parse(b.fetchedAt) - Date.parse(a.fetchedAt))
           res.status(200).json(items)
         } catch (error) {
@@ -1014,6 +1079,13 @@ module.exports = function routeWeatherPlugin(app) {
             provider: value.provider,
             fetchedAt: new Date().toISOString(),
             points: value.points
+          }
+          const rasterFiles = uniqueRasterFiles(value.rasterFiles)
+          if (rasterFiles.length) {
+            snapshot.rasterFiles = rasterFiles
+            if (Number.isSafeInteger(value.downloadBytes) && value.downloadBytes >= 0) {
+              snapshot.downloadBytes = value.downloadBytes
+            }
           }
           const target = path.join(snapshotDirectory, `${snapshot.id}.json`)
           const temporary = `${target}.tmp`

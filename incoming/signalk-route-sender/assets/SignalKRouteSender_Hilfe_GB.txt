@@ -1,0 +1,29 @@
+Signal K Route Sender 0.5.7
+==========================
+
+Connection
+----------
+In OpenCPN, go to Options → Connections, set up a Signal K connection with the server address and port (usually 3000), then enable it. If the server requires authentication, enter the Auth Token under Advanced and confirm with OK.
+
+The sender automatically uses the enabled Signal K connection. If several valid connections are enabled, it gives priority to the sole connection on port 3000. If the destination is ambiguous, the sender explains why. The host, port and Auth Token come from OpenCPN.
+
+User and token
+--------------
+The destination server needs a Signal K user with write permission for routes. Generate the token in the server terminal:
+
+  signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json
+
+Replace opencpn with the existing Signal K username. The -e 1y option makes the token valid for one year. The -s option must point to security.json on the destination server. Enter the resulting token as the Auth Token in the OpenCPN connection.
+
+Sending routes
+--------------
+For several routes, click the Signal K icon on the OpenCPN side toolbar, tick the routes and click Send. For a single route, right-click it and choose ‘Send route to Signal K’.
+
+Each route appears as a separate entry in Signal K. The result shows the destination used and the status of each route. When you send a route again, the sender uses the route ID stored for that destination to update it.
+
+In the OpenCPN Route Manager, you can select several separate passages and save them together in one GPX file. Each passage remains a separate route. In the WeatherRoute Importer, use ‘GPX route’ to select each passage individually and request its weather. If the file contains one route, this selector is omitted.
+
+References
+----------
+https://demo.signalk.org/documentation/Security/Generating_Tokens.html
+https://demo.signalk.org/documentation/Developing/REST_APIs/Resources_API.html

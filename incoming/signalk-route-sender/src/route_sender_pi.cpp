@@ -6,13 +6,16 @@
 
 #include "ocpn_plugin.h"
 #include "route_sender_icon.h"
+#include "sender_translations.h"
 
 #include <wx/checklst.h>
+#include <wx/choice.h>
 #include <wx/imagpng.h>
 #include <wx/mstream.h>
 #include <wx/fileconf.h>
 #include <wx/filename.h>
 #include <wx/sizer.h>
+#include <wx/strconv.h>
 #include <wx/textfile.h>
 #include <wx/textctrl.h>
 
@@ -37,7 +40,7 @@ namespace {
 
 constexpr int kVersionMajor = 0;
 constexpr int kVersionMinor = 5;
-constexpr int kVersionPatch = 6;
+constexpr int kVersionPatch = 7;
 constexpr char kConfigPath[] = "/PlugIns/SignalKRouteSender";
 constexpr char kRouteEndpoint[] = "/signalk/v2/api/resources/routes";
 constexpr std::size_t kMaxResponseBytes = 1024 * 1024;
@@ -191,12 +194,13 @@ int CurlProgress(void* userData, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
 
 TransferResult RequestSignalK(const std::string& baseUrl, const std::string& token,
                               const std::string& payload, const std::string& existingId,
-                              const std::shared_ptr<std::atomic_bool>& cancelled) {
+                              const std::shared_ptr<std::atomic_bool>& cancelled,
+                              Language language) {
   auto request = [&](const std::string& url, const char* method) {
     TransferResult result;
     CURL* curl = curl_easy_init();
     if (!curl) {
-      result.message = "Der HTTP-Client konnte nicht gestartet werden.";
+      result.message = Tr(language, Text::HttpClientFailed);
       return result;
     }
 
@@ -233,17 +237,18 @@ TransferResult RequestSignalK(const std::string& baseUrl, const std::string& tok
     curl_easy_cleanup(curl);
 
     if (code != CURLE_OK && cancelled->load()) {
-      result.message = "Übertragung abgebrochen.";
+      result.message = Tr(language, Text::TransferCancelled);
       return result;
     }
     if (code != CURLE_OK) {
-      result.message = wxString::FromUTF8(curl_easy_strerror(code));
+      result.message = wxString::Format(Tr(language, Text::NetworkError), static_cast<int>(code));
+      wxLogDebug("Signal K Route Sender: %s", wxString::FromUTF8(curl_easy_strerror(code)));
       return result;
     }
     if (result.status < 200 || result.status >= 300) {
-      result.message = wxString::Format("Signal K antwortete mit HTTP %ld.", result.status);
+      result.message = wxString::Format(Tr(language, Text::HttpStatus), result.status);
       if (result.status == 401 || result.status == 403) {
-        result.message += " Auth Token und Schreibrechte der gewählten OpenCPN-Verbindung prüfen.";
+        result.message += Tr(language, Text::CheckToken);
       }
       return result;
     }
@@ -255,7 +260,7 @@ TransferResult RequestSignalK(const std::string& baseUrl, const std::string& tok
         result.resourceId = wxString::FromUTF8(resourceId.c_str());
       } else {
         result.success = false;
-        result.message = "Signal K hat die Route angenommen, aber keine Routen-ID zurückgegeben.";
+        result.message = Tr(language, Text::MissingId);
       }
     }
     return result;
@@ -349,38 +354,6 @@ class TransferMonitor final : public wxEvtHandler {
   bool m_busy = false;
 };
 
-void ShowSenderHelp(wxWindow* parent) {
-    wxFileName helpPath(GetPluginDataDir("signalk_route_sender_pi"),
-                        "SignalKRouteSender_Hilfe_DE.txt");
-    wxTextFile helpFile;
-    if (!helpFile.Open(helpPath.GetFullPath())) {
-      wxMessageBox("Die Hilfedatei wurde nicht gefunden:\n" + helpPath.GetFullPath(),
-                   "Signal K Route Sender", wxOK | wxICON_ERROR, parent);
-      return;
-    }
-
-    wxString helpText;
-    for (std::size_t i = 0; i < helpFile.GetLineCount(); ++i) {
-      if (i != 0) helpText += "\n";
-      helpText += helpFile.GetLine(i);
-    }
-    helpFile.Close();
-
-    wxDialog helpDialog(parent, wxID_ANY, "Signal K Route Sender – Hilfe",
-                        wxDefaultPosition, wxSize(700, 560),
-                        wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
-    auto* sizer = new wxBoxSizer(wxVERTICAL);
-    auto* text = new wxTextCtrl(&helpDialog, wxID_ANY, helpText,
-                                wxDefaultPosition, wxDefaultSize,
-                                wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP);
-    sizer->Add(text, 1, wxALL | wxEXPAND, 10);
-    sizer->Add(helpDialog.CreateButtonSizer(wxOK), 0,
-               wxLEFT | wxRIGHT | wxBOTTOM | wxALIGN_RIGHT, 10);
-    helpDialog.SetSizerAndFit(sizer);
-    helpDialog.SetMinSize(wxSize(600, 420));
-    helpDialog.ShowModal();
-  }
-
 }  // namespace
 
 class SignalKRouteSender final : public opencpn_plugin_121 {
@@ -389,29 +362,20 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
 
   int Init() override {
     m_config = GetOCPNConfigObject();
+    if (m_config) {
+      const auto code = m_config->Read(wxString(kConfigPath) + "/Language", wxString("DE"));
+      for (std::size_t index = 0; index < sizeof(kLanguageCodes) / sizeof(kLanguageCodes[0]); ++index) {
+        if (code == kLanguageCodes[index]) m_language = static_cast<Language>(index);
+      }
+    }
     const CURLcode curlStatus = curl_global_init(CURL_GLOBAL_DEFAULT);
     if (curlStatus != CURLE_OK) {
       wxLogError("Signal K Route Sender: HTTP library initialization failed: %s",
-                 curl_easy_strerror(curlStatus));
-      m_startupWarning += (m_startupWarning.IsEmpty() ? "" : "\n\n");
-      m_startupWarning += "Die HTTP-Bibliothek konnte nicht initialisiert werden. "
-                          "Der Versand ist bis zur Behebung deaktiviert.";
+                 wxString::FromUTF8(curl_easy_strerror(curlStatus)));
     } else {
       m_curlInitialized = true;
     }
-
-    m_menuItem = std::make_unique<wxMenuItem>(nullptr, wxID_ANY, "Route an Signal K senden");
-    m_menuId = AddCanvasContextMenuItemExt(m_menuItem.get(), this, "Route");
-    if (m_menuId < 0) {
-      m_menuItem.reset();
-      wxLogError("Signal K Route Sender: OpenCPN konnte den Routen-Menüpunkt nicht registrieren.");
-      m_startupWarning += (m_startupWarning.IsEmpty() ? "" : "\n\n");
-      m_startupWarning += "OpenCPN konnte den Routen-Menüpunkt nicht registrieren. "
-                          "Die Einstellungen bleiben verfügbar.";
-    }
-    auto icon = CreateSignalKIcon(32);
-    m_toolbarId = InsertPlugInTool("Signal K Route Sender", &icon, &icon, wxITEM_NORMAL,
-                                  "Routen an Signal K senden", "", nullptr, -1, 0, this);
+    RegisterRouteCommands();
     m_transfer = std::make_unique<TransferMonitor>();
     return WANTS_PREFERENCES |
            (m_menuId >= 0 ? INSTALLS_CONTEXTMENU_ITEMS : 0) |
@@ -423,15 +387,7 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
       m_transfer->StopAndWait();
       m_transfer.reset();
     }
-    if (m_menuId >= 0) {
-      RemoveCanvasContextMenuItem(m_menuId);
-      m_menuId = -1;
-    }
-    m_menuItem.reset();
-    if (m_toolbarId >= 0) {
-      RemovePlugInTool(m_toolbarId);
-      m_toolbarId = -1;
-    }
+    RemoveRouteCommands();
     if (m_curlInitialized) {
       curl_global_cleanup();
       m_curlInitialized = false;
@@ -446,10 +402,8 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
   int GetPlugInVersionPatch() override { return kVersionPatch; }
   int GetToolbarToolCount() override { return 1; }
   wxString GetCommonName() override { return "Signal K Route Sender"; }
-  wxString GetShortDescription() override { return "Send complete OpenCPN routes to Signal K"; }
-  wxString GetLongDescription() override {
-    return "Transfers all waypoints of a selected OpenCPN route to a configured Signal K server as a route resource.";
-  }
+  wxString GetShortDescription() override { return T(Text::ShortDescription); }
+  wxString GetLongDescription() override { return T(Text::LongDescription); }
 
   wxBitmap* GetPlugInBitmap() override {
     if (!m_pluginBitmap.IsOk()) m_pluginBitmap = CreateSignalKIcon(48);
@@ -457,9 +411,59 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
   }
 
   void ShowPreferencesDialog(wxWindow* parent) override {
-    if (!m_startupWarning.IsEmpty())
-      wxMessageBox(m_startupWarning, "Signal K", wxOK | wxICON_WARNING, parent);
-    ShowSenderHelp(parent);
+    wxString warning;
+    if (!m_curlInitialized) warning = T(Text::HttpLibraryWarning);
+    if (m_menuId < 0) {
+      if (!warning.IsEmpty()) warning += "\n\n";
+      warning += T(Text::MenuWarning);
+    }
+    if (!warning.IsEmpty()) wxMessageBox(warning, "Signal K", wxOK | wxICON_WARNING, parent);
+
+    wxDialog dialog(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                    wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+    auto* layout = new wxBoxSizer(wxVERTICAL);
+    auto* header = new wxBoxSizer(wxHORIZONTAL);
+    auto* languageLabel = new wxStaticText(&dialog, wxID_ANY, T(Text::Language));
+    auto* language = new wxChoice(&dialog, wxID_ANY);
+    for (const auto* code : kLanguageCodes) language->Append(wxString::FromUTF8(code));
+    language->SetSelection(static_cast<int>(m_language));
+    header->Add(languageLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    header->Add(language, 0, wxALIGN_CENTER_VERTICAL);
+    layout->Add(header, 0, wxALIGN_RIGHT | wxTOP | wxLEFT | wxRIGHT, 10);
+    auto* help = new wxTextCtrl(&dialog, wxID_ANY, wxEmptyString, wxDefaultPosition,
+                                wxSize(640, 430), wxTE_MULTILINE | wxTE_READONLY | wxTE_WORDWRAP);
+    layout->Add(help, 1, wxALL | wxEXPAND, 10);
+    layout->Add(dialog.CreateButtonSizer(wxOK), 0, wxLEFT | wxRIGHT | wxBOTTOM | wxALIGN_RIGHT, 10);
+    const auto updateHelp = [&] {
+      dialog.SetTitle(GetCommonName() + wxString::FromUTF8(u8" – ") + T(Text::HelpTitle));
+      languageLabel->SetLabel(T(Text::Language));
+      help->ChangeValue(ReadHelp());
+      help->ShowPosition(0);
+      dialog.Layout();
+    };
+    language->Bind(wxEVT_CHOICE, [&, updateHelp](wxCommandEvent& event) {
+      if (event.GetSelection() == wxNOT_FOUND) return;
+      const auto selected = static_cast<Language>(event.GetSelection());
+      if (selected == m_language) return;
+      if (!m_config ||
+          !m_config->Write(wxString(kConfigPath) + "/Language",
+                           wxString::FromUTF8(kLanguageCodes[event.GetSelection()])) ||
+          !m_config->Flush()) {
+        language->SetSelection(static_cast<int>(m_language));
+        wxMessageBox(T(Text::SaveLanguageFailed), GetCommonName(), wxOK | wxICON_WARNING, &dialog);
+        return;
+      }
+      m_language = selected;
+      RemoveRouteCommands();
+      RegisterRouteCommands();
+      if (m_toolbarId >= 0) SetToolbarToolViz(m_toolbarId, true);
+      updateHelp();
+    });
+    updateHelp();
+    dialog.SetSizerAndFit(layout);
+    dialog.SetMinSize(wxSize(520, 360));
+    dialog.CentreOnParent();
+    dialog.ShowModal();
   }
 
   void OnToolbarToolCallback(int id) override {
@@ -472,9 +476,51 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
   }
 
  private:
+  wxString T(Text text) const { return Tr(m_language, text); }
+
+  wxString ReadHelp() const {
+    const auto code = wxString::FromUTF8(kLanguageCodes[static_cast<int>(m_language)]);
+    const wxFileName path(GetPluginDataDir("signalk_route_sender_pi"),
+                          "SignalKRouteSender_Hilfe_" + code + ".txt");
+    wxTextFile file;
+    if (!file.Open(path.GetFullPath(), wxConvUTF8)) {
+      return T(Text::HelpMissing) + "\n" + path.GetFullPath();
+    }
+    wxString contents;
+    for (std::size_t index = 0; index < file.GetLineCount(); ++index) {
+      if (index != 0) contents += "\n";
+      contents += file.GetLine(index);
+    }
+    return contents;
+  }
+
+  void RegisterRouteCommands() {
+    m_menuItem = std::make_unique<wxMenuItem>(nullptr, wxID_ANY, T(Text::SendOne));
+    m_menuId = AddCanvasContextMenuItemExt(m_menuItem.get(), this, "Route");
+    if (m_menuId < 0) {
+      m_menuItem.reset();
+      wxLogError("Signal K Route Sender: %s", T(Text::MenuWarning));
+    }
+    auto icon = CreateSignalKIcon(32);
+    m_toolbarId = InsertPlugInTool(GetCommonName(), &icon, &icon, wxITEM_NORMAL,
+                                  T(Text::SendMany), "", nullptr, -1, 0, this);
+  }
+
+  void RemoveRouteCommands() {
+    if (m_menuId >= 0) {
+      RemoveCanvasContextMenuItem(m_menuId);
+      m_menuId = -1;
+    }
+    m_menuItem.reset();
+    if (m_toolbarId >= 0) {
+      RemovePlugInTool(m_toolbarId);
+      m_toolbarId = -1;
+    }
+  }
+
   bool FindConnection(SignalKConnection& selected, wxString& reason) const {
     if (!m_config) {
-      reason = "Die OpenCPN-Konfiguration ist nicht verfügbar.";
+      reason = T(Text::ConfigUnavailable);
       return false;
     }
     const auto serialized = m_config->Read("/Settings/NMEADataSource/DataConnections", wxEmptyString);
@@ -505,17 +551,16 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
       const auto portText = wxString::Format("%lu", port);
       auto label = (host.Contains(":") ? "[" + host + "]" : host) + ":" + portText;
       if (fields.size() > 18 && !fields[18].IsEmpty()) label = fields[18] + " (" + label + ")";
-      if (token.IsEmpty()) label += " [ohne Auth Token]";
+      if (token.IsEmpty()) label += T(Text::NoToken);
       ++validCount;
       if (port == 3000) ++defaultPortCount;
       if (validCount == 1 || port == 3000) selected = {label, host, portText, token};
     }
     if (validCount == 1 || defaultPortCount == 1) return true;
-    if (!configured) reason = "Es ist keine Signal-K-Verbindung eingerichtet.";
-    else if (!enabled && !incomplete) reason = "Alle Signal-K-Verbindungen sind deaktiviert.";
-    else if (!validCount) reason = "Die gespeicherten Signal-K-Verbindungsdaten sind ungültig oder unvollständig.";
-    else reason = "Mehrere aktivierte Signal-K-Verbindungen kommen als Ziel infrage. "
-                  "Aktiviere nur die gewünschte Verbindung oder verwende Port 3000 eindeutig.";
+    if (!configured) reason = T(Text::NoConnection);
+    else if (!enabled && !incomplete) reason = T(Text::ConnectionsDisabled);
+    else if (!validCount) reason = T(Text::ConnectionInvalid);
+    else reason = T(Text::ConnectionAmbiguous);
     return false;
   }
 
@@ -523,9 +568,9 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
     PendingRoute pending;
     pending.guid = guid;
     const auto route = GetRouteExV2_Plugin(guid);
-    pending.name = route && !route->m_NameString.IsEmpty() ? route->m_NameString : "(Unbenannte Route)";
+    pending.name = route && !route->m_NameString.IsEmpty() ? route->m_NameString : T(Text::UnnamedRoute);
     if (!route || !route->pWaypointList) {
-      pending.error = "Route konnte nicht gelesen werden.";
+      pending.error = T(Text::RouteUnreadable);
     } else if (BuildRouteResource(*route, &pending.payload, &pending.error)) {
       pending.existingId = Utf8(LoadConnectionResourceId(connection, guid));
     }
@@ -535,15 +580,15 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
   void OpenSendDialog(const wxString& clickedRoute) {
     auto* parent = GetOCPNCanvasWindow();
     if (!m_curlInitialized || !m_transfer || m_transfer->IsBusy()) {
-      wxMessageBox(!m_curlInitialized ? "Der HTTP-Versand ist nicht verfügbar."
-                                       : "Eine Routenübertragung läuft bereits.",
+      wxMessageBox(!m_curlInitialized ? T(Text::HttpUnavailable)
+                                       : T(Text::TransferBusy),
                    "Signal K", wxOK | wxICON_WARNING, parent);
       return;
     }
     SignalKConnection connection;
     wxString reason;
     if (!FindConnection(connection, reason)) {
-      wxMessageBox(reason + "\n\nEinstellungen: OpenCPN > Optionen > Verbindungen.",
+      wxMessageBox(reason + "\n\n" + T(Text::ConnectionSettings),
                    "Signal K", wxOK | wxICON_WARNING, parent);
       return;
     }
@@ -557,28 +602,29 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
     for (const auto& guid : GetRouteGUIDArray()) {
       const auto route = GetRouteExV2_Plugin(guid);
       if (!route || !route->pWaypointList || route->pWaypointList->GetCount() < 2) continue;
-      const wxString name = route->m_NameString.IsEmpty() ? "(Unbenannte Route)" : route->m_NameString;
-      routeNames.Add(wxString::Format("%s (%zu Wegpunkte)", name, route->pWaypointList->GetCount()));
+      const wxString name = route->m_NameString.IsEmpty() ? T(Text::UnnamedRoute) : route->m_NameString;
+      routeNames.Add(wxString::Format(T(Text::RouteDetails), name, route->pWaypointList->GetCount()));
       routeIds.Add(guid);
     }
     if (routeIds.IsEmpty()) {
-      wxMessageBox("In OpenCPN sind keine Routen mit mindestens zwei Wegpunkten vorhanden.",
+      wxMessageBox(T(Text::NoRoutes),
                    "Signal K", wxOK | wxICON_INFORMATION, parent);
       return;
     }
 
-    wxDialog dialog(parent, wxID_ANY, "Routen an Signal K senden", wxDefaultPosition,
+    wxDialog dialog(parent, wxID_ANY, T(Text::SendMany), wxDefaultPosition,
                     wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
     auto* layout = new wxBoxSizer(wxVERTICAL);
     layout->Add(new wxStaticText(&dialog, wxID_ANY,
-                                 "Automatisch gewähltes Ziel: " + connection.name),
+                                 T(Text::Destination) + connection.name),
                 0, wxALL | wxEXPAND, 12);
-    layout->Add(new wxStaticText(&dialog, wxID_ANY, "Zu sendende Routen"), 0, wxLEFT | wxRIGHT, 12);
+    layout->Add(new wxStaticText(&dialog, wxID_ANY, T(Text::RoutesToSend)), 0, wxLEFT | wxRIGHT, 12);
     auto* list = new wxCheckListBox(&dialog, wxID_ANY, wxDefaultPosition, wxSize(440, 230), routeNames);
     layout->Add(list, 1, wxALL | wxEXPAND, 12);
     auto* buttons = dialog.CreateStdDialogButtonSizer(wxOK | wxCANCEL);
     auto* send = static_cast<wxButton*>(dialog.FindWindow(wxID_OK));
-    send->SetLabel("Senden");
+    send->SetLabel(T(Text::Send));
+    static_cast<wxButton*>(dialog.FindWindow(wxID_CANCEL))->SetLabel(T(Text::Cancel));
     send->Disable();
     list->Bind(wxEVT_CHECKLISTBOX, [list, send](wxCommandEvent&) {
       wxArrayInt checked;
@@ -606,15 +652,16 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
     const auto token = Utf8(connection.token);
     const auto storageId = ConnectionStorageId(connection);
     const auto name = connection.name;
+    const auto language = m_language;
     wxString startError;
     const bool started = m_transfer->Start(
-        [batch, url, token](const std::shared_ptr<std::atomic_bool>& cancelled) {
+        [batch, url, token, language](const std::shared_ptr<std::atomic_bool>& cancelled) {
           BatchResults results;
           results.reserve(batch->size());
           for (const auto& route : *batch) {
             if (cancelled->load()) break;
             if (route.error.IsEmpty()) {
-              results.push_back(RequestSignalK(url, token, route.payload, route.existingId, cancelled));
+              results.push_back(RequestSignalK(url, token, route.payload, route.existingId, cancelled, language));
             } else {
               TransferResult result;
               result.message = route.error;
@@ -623,14 +670,14 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
           }
           return results;
         },
-        [this, batch, storageId, name](BatchResults results, wxString failure, bool showReport) {
+        [this, batch, storageId, name, language](BatchResults results, wxString failure, bool showReport) {
           std::size_t sent = 0;
           wxString details;
           for (std::size_t index = 0; index < batch->size(); ++index) {
             const auto& route = (*batch)[index];
-            details += "\n" + route.name + " – ";
+            details += "\n" + route.name + wxString::FromUTF8(u8" – ");
             if (index >= results.size()) {
-              details += "kein Ergebnis";
+              details += Tr(language, Text::NoResult);
               continue;
             }
             const auto& result = results[index];
@@ -639,22 +686,25 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
               continue;
             }
             ++sent;
-            details += "übertragen";
+            details += Tr(language, Text::Transferred);
             const auto resourceId = result.created ? result.resourceId
                                                    : wxString::FromUTF8(route.existingId.c_str());
             if (!SaveResourceId(storageId, route.guid, resourceId)) {
-              details += " (Signal-K-ID konnte nicht lokal gespeichert werden)";
-              wxLogWarning("Signal K Route Sender: Signal-K-ID konnte nicht lokal gespeichert werden.");
+              details += Tr(language, Text::IdNotSaved);
+              wxLogWarning("Signal K Route Sender: %s", Tr(language, Text::IdNotSaved).Strip());
             }
           }
           if (!showReport) {
             if (!failure.IsEmpty()) wxLogWarning("Signal K Route Sender: %s", failure);
             return;
           }
-          wxString message = "Automatisch gewähltes Ziel: " + name + "\n";
-          message += wxString::Format("%zu von %zu Routen übertragen.\n", sent, batch->size());
-          if (!failure.IsEmpty()) message += "\n" + failure;
-          wxDialog summary(GetOCPNCanvasWindow(), wxID_ANY, "Signal-K-Übertragung",
+          wxString message = Tr(language, Text::Destination) + name + "\n";
+          message += wxString::Format(Tr(language, Text::TransferCount), sent, batch->size());
+          if (!failure.IsEmpty()) {
+            wxLogWarning("Signal K Route Sender: %s", failure);
+            message += "\n" + Tr(language, Text::TransferError);
+          }
+          wxDialog summary(GetOCPNCanvasWindow(), wxID_ANY, Tr(language, Text::TransferTitle),
                            wxDefaultPosition, wxSize(540, 370),
                            wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
           auto* layout = new wxBoxSizer(wxVERTICAL);
@@ -668,7 +718,8 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
           summary.ShowModal();
         }, &startError);
     if (!started) {
-      wxMessageBox("Die Übertragung konnte nicht gestartet werden.\n" + startError,
+      if (!startError.IsEmpty()) wxLogWarning("Signal K Route Sender: %s", startError);
+      wxMessageBox(T(Text::TransferStartFailed),
                    "Signal K", wxOK | wxICON_WARNING, GetOCPNCanvasWindow());
     }
   }
@@ -734,7 +785,7 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
       if (!std::isfinite(waypoint->m_lat) || !std::isfinite(waypoint->m_lon) ||
           waypoint->m_lat < -90.0 || waypoint->m_lat > 90.0 ||
           waypoint->m_lon < -180.0 || waypoint->m_lon > 180.0) {
-        *error = wxString::Format("Wegpunkt %zu hat ungültige Koordinaten.", count + 1);
+        *error = wxString::Format(T(Text::InvalidWaypoint), count + 1);
         return false;
       }
       if (count > 0) {
@@ -753,7 +804,7 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
       ++count;
     }
     if (count < 2) {
-      *error = "Eine Signal-K-Route benötigt mindestens zwei gültige Wegpunkte.";
+      *error = T(Text::TooFewWaypoints);
       return false;
     }
 
@@ -774,7 +825,7 @@ class SignalKRouteSender final : public opencpn_plugin_121 {
   }
 
   wxFileConfig* m_config = nullptr;
-  wxString m_startupWarning;
+  Language m_language = Language::DE;
   int m_toolbarId = -1;
   std::unique_ptr<TransferMonitor> m_transfer;
   std::unique_ptr<wxMenuItem> m_menuItem;

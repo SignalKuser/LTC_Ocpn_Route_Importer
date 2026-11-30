@@ -66,7 +66,7 @@ h1 { margin: 0; color: var(--deep); font: 600 clamp(26px, 3.7vw, 38px)/1.04 'Spa
 .route-select-row { display: flex; gap: 6px; min-width: 0; }
 .route-select-row select { flex: 1; min-width: 0; }
 .route-select-row .small-button { min-width: 43px; padding: 0 10px; font-size: 18px; }
-.route-select-row button { height: 43px; }
+.route-select-row > button { height: 43px; }
 .controls { --route-source-label-height: 16px; --gpx-row-gap: 4px; }
 .gpx-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gpx-row-gap) 8px; align-items: end; }
 .controls .route-source { grid-column: 1 / -1; font-size: 12px; line-height: var(--route-source-label-height); }
@@ -108,6 +108,8 @@ h1 { margin: 0; color: var(--deep); font: 600 clamp(26px, 3.7vw, 38px)/1.04 'Spa
 .speed-setting { display: grid; gap: 7px; min-width: 0; }
 .snapshot-setting { display: grid; gap: 7px; min-width: 0; }
 .snapshot-setting .snapshot-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#snapshot-raster-detail { grid-column: 1 / -1; color: var(--muted); overflow-wrap: anywhere; font-size: 12px; }
+#snapshot-raster-detail ul { margin-block: 4px; padding-inline-start: 20px; }
 .speed-setting .refresh-button { width: 100%; border: 2px solid #a8c2b7; }
 .speed-setting #refresh-button { white-space: normal; min-height: 43px; height: auto; }
 #open-grib:disabled { opacity: 1; background: #e8eceb; color: #4f6366; }
@@ -136,6 +138,16 @@ h1 { margin: 0; color: var(--deep); font: 600 clamp(26px, 3.7vw, 38px)/1.04 'Spa
 .snapshot-row { display: flex; gap: 6px; min-width: 0; }
 .snapshot-row select { flex: 1; min-width: 0; }
 .snapshot-row .small-button { min-width: 72px; }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  :is(#route-select, #snapshot-select),
+  :is(#route-select, #snapshot-select)::picker(select) { appearance: base-select; }
+  :is(#route-select, #snapshot-select)::picker(select) { min-inline-size: anchor-size(width); }
+  :is(#route-select, #snapshot-select) :is(selectedcontent, option) { display: flex; align-items: center; gap: 0.65em; }
+  :is(#route-select, #snapshot-select) selectedcontent { flex: 1; min-width: 0; }
+  :is(#route-select, #snapshot-select) option::checkmark { order: -1; }
+  .select-option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .select-option-detail { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+}
 .snapshot-page { color: var(--muted); font: 10px/1 'DM Mono', monospace; }
 select, input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid #c8d7d1; border-radius: 2px; background: #fff; color: var(--ink); font: 500 13px 'DM Sans', sans-serif; }
 select:focus, input:focus, button:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
@@ -284,7 +296,7 @@ td { padding: 14px 12px; vertical-align: middle; font-size: 13px; overflow-wrap:
 #qtvlm-grib-files li { grid-template-columns: minmax(0, 1fr) auto; overflow-wrap: anywhere; }
 .raster-cache-files .small-button { min-height: 34px; }
 .raster-file-size { white-space: nowrap; font-size: 13px; }
-.raster-model-run { display: block; margin-top: 4px; color: var(--muted); }
+.raster-file-date { display: block; margin-top: 4px; color: var(--muted); }
 .provider-note { margin: 11px 2px; }
 .provider-status-message { min-height: 18px; color: var(--sea); font-size: 12px; }
 
@@ -350,3 +362,79 @@ td { padding: 14px 12px; vertical-align: middle; font-size: 13px; overflow-wrap:
   .provider-access { justify-items: start; text-align: left; }
   .credential-controls input { min-width: 0; width: 100%; }
 }
+
+/* Fixed-position forecasts share the existing route table typography and colors. */
+.position-forecast-panel { background: var(--card); border: 1px solid var(--line); padding: 18px; margin: 18px 0; }
+.point-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.wp-name[type="button"] { color: inherit; font: inherit; font-weight: 700; background: none; border: 0; padding: 4px 6px; margin-left: -6px; text-decoration: underline; text-decoration-style: dotted; cursor: pointer; }
+.wp-name[aria-pressed="true"] { background: var(--deep); color: white; border-radius: 3px; }
+.wp-name:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; }
+.point-table-scroll { max-width: 100%; overflow: auto; max-height: 75vh; border: 1px solid var(--line); background: var(--card); }
+#point-forecast-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; table-layout: auto; }
+#point-forecast-table th, #point-forecast-table td { min-width: 110px; padding: 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; text-align: center; }
+#point-forecast-table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 210px; text-align: left; background: var(--foam); }
+#point-forecast-table thead th { position: sticky; top: 0; z-index: 2; background: var(--deep); color: white; }
+#point-forecast-table thead th:first-child { z-index: 3; background: var(--deep); }
+#point-forecast-table tbody tr:nth-child(even) td { background: var(--foam); }
+.avnav-controls { margin: 12px 0; display: grid; gap: 8px; }
+.avnav-controls input { width: 100%; min-width: 0; }
+@media (max-width: 520px) {
+  #point-forecast-table th:first-child { min-width: 155px; max-width: 155px; white-space: normal; }
+  #point-forecast-table th, #point-forecast-table td { min-width: 100px; padding: 9px; }
+}
+
+/* Direct navigation and manual waypoint weather, version 1.1.49. */
+.page-pager { flex-wrap: wrap; gap: 10px; }
+.page-direct-links { display: flex; gap: 6px; }
+.page-direct-links .is-current { color: white; background: var(--deep); border-color: var(--deep); }
+.page-direct-links .small-button { font-size: 12px; }
+.route-summary-route { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 4fr); align-items: start; gap: 18px; }
+.route-summary-controls { width: 100%; justify-self: end; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.85fr) minmax(0, 1fr); }
+.waypoint-weather-button { display: block; margin-top: 16px; font-size: 13px; }
+.wp-name[type="button"] { min-height: 35px; padding: 7px 10px; border: 1px solid transparent; border-radius: 4px; }
+.wp-name[aria-pressed="true"] { background: var(--deep); color: white; border-color: var(--sun); box-shadow: 0 0 0 2px var(--sun); }
+.passed.is-position-waypoint td:first-child { opacity: 1; }
+#point-location { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+.point-route-name { font: 600 25px 'Space Grotesk', sans-serif; }
+.point-waypoint-badge { padding: 9px 14px; background: var(--deep); color: white; border-left: 5px solid var(--sun); font: 700 18px 'Space Grotesk', sans-serif; }
+.point-provider-controls { display: grid; grid-template-columns: auto minmax(200px, 550px); align-items: center; gap: 10px 14px; margin: 15px 0; }
+.point-provider-controls label { font-size: 15px; font-weight: 700; }
+.point-provider-controls select { width: 100%; min-width: 0; }
+#point-provider { font-size: 15px; font-weight: 700; }
+#point-forecast-table { --point-label-width: 220px; --point-unit-width: 75px; }
+#point-forecast-table th:first-child { min-width: var(--point-label-width); width: var(--point-label-width); max-width: var(--point-label-width); white-space: normal; overflow-wrap: anywhere; font: 600 14px/1.4 'DM Sans', sans-serif; letter-spacing: normal; }
+#point-forecast-table tbody td { font: 400 15px/1.45 'DM Sans', sans-serif; }
+#point-forecast-table .point-unit, #point-forecast-table thead th:nth-child(2) { position: sticky; left: var(--point-label-width); min-width: var(--point-unit-width); width: var(--point-unit-width); max-width: var(--point-unit-width); background: var(--foam); font: 600 14px 'DM Sans', sans-serif; z-index: 1; }
+#point-forecast-table thead th:nth-child(2) { background: var(--deep); color: white; z-index: 3; }
+#point-forecast-table thead th { padding: 0; font-family: 'DM Sans', sans-serif; letter-spacing: normal; }
+#point-forecast-table thead th:first-child, #point-forecast-table thead th:nth-child(2) { padding: 12px; }
+.point-time-button { display: grid; gap: 5px; width: 100%; min-width: 160px; min-height: 72px; padding: 10px 12px; border: 0; color: white; background: transparent; cursor: pointer; }
+.point-time { font: 700 20px/1.1 'Space Grotesk', sans-serif; }
+.point-date { font: 500 13px/1.2 'DM Sans', sans-serif; }
+#point-forecast-table [data-point-column] { cursor: pointer; }
+#point-forecast-table tbody td.point-column-selected, #point-forecast-table tbody tr:nth-child(even) td.point-column-selected { background: #d6e9e6; box-shadow: inset 2px 0 var(--sea), inset -2px 0 var(--sea); }
+#point-forecast-table thead th.point-column-selected { background: #125b68; box-shadow: inset 0 4px var(--sun); }
+.point-time-button:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+@media (max-width: 1150px) {
+ .route-summary-route { grid-template-columns: 1fr; }
+ .route-summary-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+ .page-pager { gap: 7px; }
+ .page-direct-links { order: -1; width: 100%; justify-content: center; }
+ .page-pager .small-button { padding: 9px; }
+ .route-summary-controls { grid-template-columns: 1fr; }
+ .point-provider-controls { grid-template-columns: 1fr; }
+ .point-route-name { font-size: 22px; }
+ #point-forecast-table { --point-label-width: 150px; --point-unit-width: 60px; }
+ .point-time-button { min-width: 140px; }
+}
+
+/* Provider and saved waypoint forecasts stay adjacent. */
+.point-provider-controls { grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr); align-items: end; }
+.point-provider-controls > label { display: grid; gap: 8px; min-width: 0; }
+.point-provider-controls #point-grib-label { grid-column: 1; }
+.point-provider-controls #point-grib-select { grid-column: 2; }
+.weather-progress-meter { flex-wrap: wrap; }
+#weather-download-percent { min-width: 36px; text-align: right; }
+@media(max-width: 650px) { .point-provider-controls { grid-template-columns: 1fr; } .point-provider-controls #point-grib-select { grid-column: 1; } }

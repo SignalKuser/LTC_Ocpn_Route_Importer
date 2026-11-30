@@ -1,5 +1,7 @@
 'use strict'
 
+const { describeRasterFile } = require('./raster-file')
+
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { createHash, randomUUID } = require('node:crypto')
@@ -268,7 +270,7 @@ function createGribLibrary(directory) {
       return { date, extras }
     })
     if (!atmosphere.length && !sea.length) throw problem('No GRIB data at this waypoint', 404)
-    return { forecasts: atmosphere, marine: sea }
+    return { forecasts: atmosphere, marine: sea, rasterFiles: [describeRasterFile(filename, file.name)] }
   }
 
   async function forecast(id, lat, lon, requested) {

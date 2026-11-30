@@ -1,5 +1,7 @@
 'use strict'
 
+const { finishRasterDownload } = require('./raster-file')
+
 const { execFile } = require('node:child_process')
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs/promises')
@@ -69,7 +71,7 @@ async function cachedGrid(directory, name, build) {
       const temporary = path.join(directory, `${randomUUID()}.part`)
       try {
         await build(temporary, AbortSignal.timeout(170000))
-        await fs.rename(temporary, filename)
+        await finishRasterDownload(temporary, filename)
         return filename
       } finally {
         await fs.rm(temporary, { force: true })
@@ -150,16 +152,16 @@ async function dwdPlan(cloud) {
   throw failure(`${source} has no recent complete run`, 502)
 }
 
-async function fetchDwd(directory, lat, lon, onBytes, cloud) {
+async function fetchDwd(directory, lat, lon, onBytes, cloud, onFile) {
   const source = 'DWD ICON-EU'
   const key = cloud ? 'dwd-icon-eu-cloud' : 'dwd-icon-eu'
   const plan = await recentListing(key, () => dwdPlan(cloud))
   const filename = await cachedGrid(directory, `${key}-${plan.stamp}.grib2`, (temporary, signal) => appendGrids(temporary, plan.files,
     async (url) => unzipBzip2(await download(url, source, signal, onBytes, 8 * megabyte), directory), source))
-  return readForecast(filename, lat, lon, source)
+  return readForecast(filename, lat, lon, source, onFile)
 }
 
-async function fetchGfs(directory, latitude, longitude, onBytes, cloud) {
+async function fetchGfs(directory, latitude, longitude, onBytes, cloud, onFile) {
   const source = 'NOAA GFS'
   const cycle = Math.floor((Date.now() - 6 * hour) / (6 * hour)) * 6 * hour
   const stamp = runStamp(cycle)
@@ -182,10 +184,10 @@ async function fetchGfs(directory, latitude, longitude, onBytes, cloud) {
       }
       return download(url, source, signal, onBytes, 16 * megabyte)
     }, source, 2))
-  return readForecast(filename, latitude, longitude, source)
+  return readForecast(filename, latitude, longitude, source, onFile)
 }
 
-async function fetchKmi(directory, lat, lon, onBytes) {
+async function fetchKmi(directory, lat, lon, onBytes, onFile) {
   const source = 'KMI ALARO'
   const stamp = await recentListing('kmi', async () => {
     const runs = hrefs(await metadata(kmiRoot, source)).filter((name) => /^\d{10}\/$/.test(name)).sort().reverse()
@@ -204,6 +206,7 @@ async function fetchKmi(directory, lat, lon, onBytes) {
       await fs.writeFile(temporary, validateGrib(bytes, source))
     })
     const text = await readGrid(filename, lat, lon, 'shortName:s')
+    if (text.trim()) onFile?.(filename)
     outputs.push(text.replace(/^(\s*\d{8}\s+\d{1,4}\s+)\S+/gm, (_match, dateAndTime) => dateAndTime + code))
   }
   return parseForecasts(outputs.join('\n'), source)
@@ -241,7 +244,7 @@ async function knmiTarEntries(url, source, signal, onBytes) {
   throw failure(`${source} archive contains too many entries`, 502)
 }
 
-async function fetchKnmi(directory, lat, lon, apiKey, onBytes) {
+async function fetchKnmi(directory, lat, lon, apiKey, onBytes, onFile) {
   const source = 'KNMI HARMONIE'
   const headers = { Authorization: apiKey }
   const name = await recentListing('knmi', async () => {
@@ -268,7 +271,9 @@ async function fetchKnmi(directory, lat, lon, apiKey, onBytes) {
     const field = fields[`${param}:${type}:${level}`]
     return field && range === '0' ? [`${date} ${time} ${field} ${value}`] : []
   })
-  return parseForecasts(lines.join('\n'), source)
+  const records = parseForecasts(lines.join('\n'), source)
+  onFile?.(filename)
+  return records
 }
 
 async function francePlan() {
@@ -293,23 +298,23 @@ async function francePlan() {
   throw failure(`${source} has no recent surface forecast run`, 502)
 }
 
-async function fetchFrance(directory, lat, lon, onBytes) {
+async function fetchFrance(directory, lat, lon, onBytes, onFile) {
   const source = 'Météo-France AROME'
   if (lat < 37.5 || lat > 55.4 || lon < -12 || lon > 16) throw failure(`Waypoint is outside the ${source} grid`, 422)
   const plan = await recentListing('arome', francePlan)
   const filename = await cachedGrid(directory, `meteo-france-arome-${plan.stamp}.grib2`, (temporary, signal) => appendGrids(temporary, plan.files,
     (url) => download(url, source, signal, onBytes, 96 * megabyte), source, 2))
-  return readForecast(filename, lat, lon, source)
+  return readForecast(filename, lat, lon, source, onFile)
 }
 
-async function fetchRegionalForecast(provider, directory, latitude, longitude, apiKey, onBytes, extras = []) {
+async function fetchRegionalForecast(provider, directory, latitude, longitude, apiKey, onBytes, extras = [], onFile) {
   if (provider === 'knmi-grib' && !apiKey) throw failure('KNMI requires an Open Data API key. Save it on page 2.', 409)
   await requireGribTool()
-  if (provider === 'dwd-grib') return fetchDwd(directory, latitude, longitude, onBytes, extras.includes('cloud'))
-  if (provider === 'noaa-gfs025') return fetchGfs(directory, latitude, longitude, onBytes, extras.includes('cloud'))
-  if (provider === 'kmi-grib') return fetchKmi(directory, latitude, longitude, onBytes)
-  if (provider === 'knmi-grib') return fetchKnmi(directory, latitude, longitude, apiKey, onBytes)
-  return fetchFrance(directory, latitude, longitude, onBytes)
+  if (provider === 'dwd-grib') return fetchDwd(directory, latitude, longitude, onBytes, extras.includes('cloud'), onFile)
+  if (provider === 'noaa-gfs025') return fetchGfs(directory, latitude, longitude, onBytes, extras.includes('cloud'), onFile)
+  if (provider === 'kmi-grib') return fetchKmi(directory, latitude, longitude, onBytes, onFile)
+  if (provider === 'knmi-grib') return fetchKnmi(directory, latitude, longitude, apiKey, onBytes, onFile)
+  return fetchFrance(directory, latitude, longitude, onBytes, onFile)
 }
 
 module.exports = { fetchRegionalForecast }

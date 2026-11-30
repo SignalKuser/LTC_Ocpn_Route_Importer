@@ -1,0 +1,29 @@
+Signal K Route Sender 0.5.7
+==========================
+
+Verbinding
+----------
+Stel onder OpenCPN → Opties → Verbindingen een Signal K-verbinding in met het serveradres en de poort (meestal 3000) en schakel deze in. Als de server aanmelding vereist, voer dan de Auth Token in onder Geavanceerd en bevestig met OK.
+
+De zender gebruikt automatisch de ingeschakelde Signal K-verbinding. Bij meerdere geldige en ingeschakelde verbindingen krijgt de verbinding op poort 3000 voorrang als er precies één is. Als er geen eenduidige bestemming is, geeft de zender de reden aan. Host, poort en Auth Token komen uit OpenCPN.
+
+Gebruiker en token
+------------------
+Op de doelserver moet een Signal K-gebruiker met schrijfrechten voor routes bestaan. Genereer het token in de terminal van de server:
+
+  signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json
+
+Vervang opencpn door de bestaande Signal K-gebruikersnaam. Met -e 1y is het token één jaar geldig. Laat -s verwijzen naar security.json op de doelserver. Voer het gegenereerde token in als Auth Token bij de OpenCPN-verbinding.
+
+Routes verzenden
+----------------
+Klik voor meerdere routes op het Signal K-pictogram in de zijwerkbalk van OpenCPN, selecteer de routes en klik op Verzenden. Rechtsklik voor één route en kies ‘Route naar Signal K sturen’.
+
+Elke route verschijnt als een afzonderlijk item in Signal K. Het resultaat toont de bestemming en de status per route. Bij opnieuw verzenden gebruikt de zender het opgeslagen Signal K-route-ID voor die bestemming om de route bij te werken.
+
+In het routebeheer van OpenCPN kun je meerdere losse trajecten selecteren en samen in één GPX-bestand opslaan. Elk traject blijft een afzonderlijke route. In de WeatherRoute Importer kun je bij ‘GPX-route’ elk traject afzonderlijk kiezen en het weer ervoor ophalen. Bevat het bestand één route, dan verschijnt dit keuzeveld niet.
+
+Referenties
+-----------
+https://demo.signalk.org/documentation/Security/Generating_Tokens.html
+https://demo.signalk.org/documentation/Developing/REST_APIs/Resources_API.html

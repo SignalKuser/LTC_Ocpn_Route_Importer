@@ -26,12 +26,34 @@
       function PluginConfigurationPanel({ configuration, save }) {
         const savedEnabled = configuration?.qtVlmEnabled === true
         const [enabled, setEnabled] = useState(savedEnabled)
+        const [avnavAddress, setAvnavAddress] = useState(configuration?.avnavAddress || '')
+        const [avnavError, setAvnavError] = useState('')
+        const [avnavLoading, setAvnavLoading] = useState(configuration?.avnavAddress === undefined)
         useEffect(() => setEnabled(savedEnabled), [savedEnabled])
+        useEffect(() => {
+          if (configuration?.avnavAddress !== undefined) {
+            setAvnavAddress(configuration.avnavAddress)
+            setAvnavLoading(false)
+            return
+          }
+          setAvnavLoading(true)
+          setAvnavError('')
+          const controller = new AbortController()
+          fetch('/plugins/signalk-route-weather/avnav', { signal: controller.signal })
+            .then(async (response) => {
+              if (!response.ok) throw new Error(`AvNav settings: HTTP ${response.status}`)
+              const result = await response.json()
+              setAvnavAddress(result.address || '')
+            })
+            .catch((error) => { if (error.name !== 'AbortError') setAvnavError(error.message) })
+            .finally(() => { if (!controller.signal.aborted) setAvnavLoading(false) })
+          return () => controller.abort()
+        }, [configuration?.avnavAddress])
 
         return h('form', {
           onSubmit(event) {
             event.preventDefault()
-            save({ ...configuration, qtVlmEnabled: enabled })
+            save({ ...configuration, qtVlmEnabled: enabled, avnavAddress: avnavAddress.trim() })
           }
         },
         h('p', null,
@@ -40,7 +62,13 @@
         h('p', null, h('label', null,
           h('input', { type: 'checkbox', checked: enabled, onChange: (event) => setEnabled(event.target.checked) }),
           ' Enable qtVlm receiver (port 5555)')),
-        h('button', { type: 'submit', className: 'btn btn-primary' }, 'Save Configuration'))
+        h('p', null, h('label', null,
+          'AvNav address including port',
+          h('input', { type: 'url', value: avnavAddress, placeholder: 'http://localhost:8080', className: 'form-control',
+            onChange: (event) => setAvnavAddress(event.target.value) }))),
+        h('p', { style: { fontSize: '0.9em' } }, 'The same AvNav address can be configured on page 3 of the web app, below qtVlm. OpenCPN is optional; its external sender is needed only for direct OpenCPN imports.'),
+        avnavError ? h('p', { role: 'alert' }, avnavError) : null,
+        h('button', { type: 'submit', className: 'btn btn-primary', disabled: avnavLoading || Boolean(avnavError) }, 'Save Configuration'))
       }
 
       return () => ({ default: PluginConfigurationPanel })

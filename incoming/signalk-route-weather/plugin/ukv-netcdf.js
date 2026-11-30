@@ -6,6 +6,7 @@ const { randomUUID } = require('node:crypto')
 const { execFile } = require('node:child_process')
 const { promisify } = require('node:util')
 const { readDownload, requireResponse } = require('./grib-forecast')
+const { finishRasterDownload } = require('./raster-file')
 
 const run = promisify(execFile)
 const pending = new Map()
@@ -50,7 +51,7 @@ async function fetchRun(directory, cycle, firstStep, onBytes) {
       const temporary = path.join(directory, `${randomUUID()}.part`)
       try {
         await fs.writeFile(temporary, bytes, { flag: 'wx' })
-        await fs.rename(temporary, target)
+        await finishRasterDownload(temporary, target)
       } finally {
         await fs.rm(temporary, { force: true })
       }
@@ -60,7 +61,7 @@ async function fetchRun(directory, cycle, firstStep, onBytes) {
   }
 }
 
-async function fetchUkvRaster(directory, latitude, longitude, onBytes, localOnly) {
+async function fetchUkvRaster(directory, latitude, longitude, onBytes, localOnly, onFile) {
   const script = path.join(__dirname, 'ukv-point.py')
   try {
     await run('python3', [script, '--check'], { timeout: 5000 })
@@ -81,7 +82,9 @@ async function fetchUkvRaster(directory, latitude, longitude, onBytes, localOnly
   const { stdout } = await run('python3', [script, directory, String(latitude), String(longitude), new Date(now).toISOString()], {
     timeout: 30000, maxBuffer: 256 * 1024
   })
-  return JSON.parse(stdout)
+  const { records, files } = JSON.parse(stdout)
+  for (const name of files) onFile?.(path.join(directory, name))
+  return records
 }
 
 module.exports = { fetchUkvRaster }

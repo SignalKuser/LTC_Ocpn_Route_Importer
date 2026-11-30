@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(signalk_route_sender VERSION 0.5.6 LANGUAGES CXX)
+project(signalk_route_sender VERSION 0.5.7 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -38,6 +38,7 @@ target_include_directories(signalk_route_sender_pi
 )
 
 if(MSVC AND WIN32)
+    target_compile_options(signalk_route_sender_pi PRIVATE /utf-8)
     target_compile_definitions(signalk_route_sender_pi
         PRIVATE
             __WXMSW__

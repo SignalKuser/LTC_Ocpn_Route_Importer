@@ -3,19 +3,26 @@
     <p>Download <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">https://github.com/SignalKuser?tab=repositories</a></p>
   <section>
     <h3>Vereisten</h3>
-    <p>OpenCPN, 32-bitsversie voor Windows</p>
-    <p>Signal K, Raspberry Pi ARM64</p>
+<p>Signal K ARM64</p>
+<p>Lees voor GRIB- of NetCDF-verwerking “Aanvullende installaties”.</p>
+<h3>Directe import</h3>
+<ul>
+<li><strong>OpenCPN</strong> (rechtstreeks verzenden): <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender voor Windows (32-bits) en Raspberry Pi (ARM64)</a></li>
+<li><strong>qtVlm</strong> (Poortconfiguratie op pagina 3, 5555).</li>
+<li><strong>AvNav</strong> (Pad-/adresconfiguratie op pagina 3).</li>
+<li><strong>Signal K</strong>: Algemene directe import, bijvoorbeeld Freeboard-SK en Binnacle.</li>
+</ul>
   </section>
   <section>
-    <h3>Signal K voorbereiden</h3>
-    <p>De Signal K-plug-in (LTC_Ocpn_Route_Importer) kan lokale GPX-bestanden op Windows of de Raspberry Pi gebruiken.</p>
+    <h3>Signal K voorbereiden voor directe OpenCPN-import</h3>
+    <p>De Signal K-plug-in (LTC_WeatherRoute_Importer) kan lokale GPX-bestanden op Windows of de Raspberry Pi gebruiken.</p>
     <p>Het is handiger om de route in OpenCPN te tekenen en rechtstreeks naar Signal K te sturen.</p>
     <p>Maak in Signal K een gebruiker ‘opencpn’ met lees- en schrijfrechten aan en voer daarna het volgende commando in de terminal van de Pi uit om een token aan te maken:</p>
     <pre><code>signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json</code></pre>
     <p>Daardoor kan Signal K later de OpenCPN-gegevens ontvangen. Bewaar het token of kopieer het en sla het op voor later gebruik.</p>
   </section>
   <section>
-    <h3>LTC_Ocpn_Route_Importer installeren</h3>
+    <h3>LTC_WeatherRoute_Importer installeren</h3>
     <p>Plaats het PowerShell-script en de plug-in bij voorkeur in dezelfde map en start het script vanuit die map.</p>
     <p>Het script vindt automatisch de plug-in en de map voor Signal K-plug-ins op de Pi en installeert de plug-in daar.</p>
     <p>Als Signal K al draait, herstart de server en zet de plug-in in de configuratie van Signal K op ‘Enable’.</p>
@@ -38,9 +45,13 @@ sudo apt-get install libeccodes-tools</code></pre>
   </section>
   <section>
     <h3>OpenCPN configureren</h3>
-    <p>Voor het rechtstreeks importeren van routes uit OpenCPN is de externe OpenCPN-plug-in <strong>Signal K Route Sender</strong> nodig.</p>
-    <p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases/tag/v.1.1.44" target="_blank" rel="noopener noreferrer">GitHub-release met Signal K Route Sender</a></p>
-    <p>Download en pak het RAR-archief uit onder <strong>Assets</strong>. Installeer het passende pakket <code>SignalKRouteSender-*.tar.gz</code> in OpenCPN via <strong>Plugins → Plugin importeren</strong> en activeer de plug-in.</p>
+<p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender voor Windows (32-bits) en Raspberry Pi (ARM64)</a></p>
+<ul>
+<li>Windows, 32-bits <code>SignalKRouteSender-v0.5.7_msvc-wx32-10.0.26100-x86.tar.gz</code></li>
+<li>Raspberry Pi, Debian 12, ARM64 <code>SignalKRouteSender-v0.5.7_debian-arm64-12.tar.gz</code></li>
+</ul>
+<p>Kies bij de release het juiste pakket voor OpenCPN 5.14.2. Importeer de <code>.tar.gz</code> rechtstreeks via <strong>Opties → Plugins → Plugin importeren</strong> en schakel de zender in.</p>
+<p>Bevestig na het wijzigen van de Signal K-verbinding eerst het verbindingsvenster. Klik daarna onderaan in <strong>Opties</strong> op <strong>OK</strong> of <strong>Toepassen</strong>.</p>
     <p>Stel onder <strong>Opties → Verbindingen</strong> de Signal K-verbinding in en schakel die in. Als de server authenticatie vereist, voer dan in die verbinding het Signal K-token in onder <strong>Geavanceerd → Auth Token</strong>. De plug-in gebruikt deze verbinding.</p>
   </section>
   <section>
@@ -48,18 +59,36 @@ sudo apt-get install libeccodes-tools</code></pre>
     <p>Teken een route in OpenCPN. Klik met de rechtermuisknop op een waypoint en geef de route bij voorkeur een naam via ‘Route / Eigenschappen’ in het contextmenu.</p>
     <p>Kies vervolgens ‘Naar Signal K sturen’ onder ‘Route’.</p>
     <p>De GPX-route wordt naar Signal K gestuurd en is daarna beschikbaar op /signalk/v2/api/resources/routes.</p>
-    <p>Andere Signal K-plug-ins, zoals Freeboard-SK en Binnacle, slaan hun routes daar ook op. Die routes kunnen eveneens met LTC_Ocpn_Route_Importer worden gebruikt.</p>
+    <p>Andere Signal K-plug-ins, zoals Freeboard-SK en Binnacle, slaan hun routes daar ook op. Die routes kunnen eveneens met LTC_WeatherRoute_Importer worden gebruikt.</p>
   </section>
-  <section>
-    <h3>LTC_Ocpn_Route_Importer gebruiken</h3>
+  <h3>Direct exporteren vanuit qtVlm</h3>
+<p>Schakel op pagina 3 de <strong>qtVlm-ontvangst</strong> in. Open in qtVlm <strong>Gegevensuitwisseling → Verzenden</strong>, kies het type en het gewenste item en klik op <strong>Verzenden</strong>. De Raspberry Pi vindt de afzender automatisch. Op pagina 3 staan de geïmporteerde items en eventuele foutmeldingen.</p>
+<p>Beide apparaten moeten op hetzelfde lokale netwerk zijn aangesloten, bijvoorbeeld op de hotspot van de boot-Pi. De firewall moet UDP-poort 5555 voor detectie en verbindingen van de Pi naar qtVlm op TCP-poort 5555 toelaten.</p>
+<ul>
+<li>Routes verschijnen bij de routebron Signal K.</li>
+<li>Trajecten verschijnen als routes bij de routebron Signal K.</li>
+<li>POI’s worden als Signal K-waypoints opgeslagen.</li>
+<li>POI-archieven worden als Signal K-waypoints met de archiefnaam opgeslagen.</li>
+<li>Barrièresets staan als GeoJSON-bestanden op pagina 3.</li>
+<li>Gearchiveerde tracks verschijnen als GPX-bestanden bij <strong>GPX (Pi)</strong>.</li>
+<li>GRIB-bestanden verschijnen bij GRIB-bestand laden.</li>
+</ul>
+<p>Voor qtVlm-routes en POI’s is Python 3 op de Pi vereist. Voer voor gps en wind het IP-adres van de Pi en poort <strong>10110</strong> in bij <strong>NMEA-verbindingen → Inkomend → Netwerkbronnen → TCP</strong>. De boot-Pi gebruikt standaard <code>10.42.0.1</code>. Signal K moet de gewenste NMEA 0183-zinnen uitvoeren.</p>
+
+<section>
+    <h3>LTC_WeatherRoute_Importer gebruiken</h3>
     <p>Kies op pagina 1 als routebron <strong>Signal K</strong>, <strong>GPX (Win)</strong> of <strong>GPX (Pi)</strong>. <strong>GPX (Win)</strong> opent de Windows-bestandskiezer, waarin je meerdere bestanden kunt selecteren. Voer bij <strong>GPX (Pi)</strong> het pad in, klik op <strong>Map opslaan</strong> en kies een bestand uit de lijst. Bevat een GPX-bestand meerdere routes, dan kun je die afzonderlijk selecteren. De waypoints verschijnen onderaan. Selecteer onder ‘Provider’ een weeraanbieder. De aanbieders werken op verschillende manieren. Sommige leveren een voorspelling voor bepaalde coördinaten en een specifiek tijdstip. Bij andere worden GRIB-bestanden automatisch gedownload en worden de coördinaten van de waypoints aan het GRIB-bestand gekoppeld om het weer te bepalen.</p>
   </section>
   <section>
+    <p>In de keuzelijst <strong>Route</strong> staan de verzenddatum en -tijd helemaal rechts wanneer Signal K een tijdstempel voor de route levert.</p>
     <h3>Weer downloaden</h3>
+    <p>Start het ophalen van het weer opnieuw wanneer je van route wisselt. ‘Geen nieuwe download’ betekent dat de weergegevens voor de huidige route niet opnieuw hoeven te worden gedownload.</p>
     <p>Het weer wordt gedownload, op basis van tijd aan de waypoints gekoppeld en direct opgeslagen. Selectie via ‘Opgeslagen weerrun’.</p>
   </section>
   <section>
     <h3>Opgeslagen weerrun</h3>
+    <p>Bij een weerrun met GRIB- of NetCDF-gegevens staat rechts de werkelijke grootte van de gebruikte rasterbestanden. Onder de keuzelijst staan de bestandsnamen en staat of er nieuwe gegevens zijn opgehaald. Bij oudere runs zonder opgeslagen koppeling staat geen rastergrootte. Bij puntvoorspellingen wordt de grootte aangeduid als ‘Weerrun’.</p>
+    <p>Op pagina 3 staan bij de opgeslagen rastergegevens de bestandsnaam, de grootte en de datum en tijd van de download. De modelrun staat afzonderlijk in UTC vermeld als die uit de bestandsnaam blijkt. Is het oorspronkelijke downloadmoment onbekend, dan wordt de bestandsdatum vermeld.</p>
     <p>Keuze uit meerdere versies van dezelfde of verschillende providers. Opgeslagen weerruns kunnen daar worden verwijderd.</p>
     <p>Dit kan helpen om verschillende providers voor dezelfde route te vergelijken.</p>
   </section>
@@ -157,29 +186,26 @@ sudo apt-get install libeccodes-tools</code></pre>
 <li><code>/signalk/v2/api/weather/_providers</code> — Geregistreerde weeraanbieders</li>
 <li><code>/signalk/v2/api/weather/forecasts/point</code> — Voorspelling voor de coördinaten van een waypoint</li>
 </ul>
-<h3>Direct exporteren vanuit qtVlm</h3>
-<p>Schakel op pagina 2 de <strong>qtVlm-ontvangst</strong> in. Open in qtVlm <strong>Gegevensuitwisseling → Verzenden</strong>, kies het type en het gewenste item en klik op <strong>Verzenden</strong>. De Raspberry Pi vindt de afzender automatisch. Op pagina 2 staan de geïmporteerde items en eventuele foutmeldingen.</p>
-<p>Beide apparaten moeten op hetzelfde lokale netwerk zijn aangesloten, bijvoorbeeld op de hotspot van de boot-Pi. De firewall moet UDP-poort 5555 voor detectie en verbindingen van de Pi naar qtVlm op TCP-poort 5555 toelaten.</p>
-<ul>
-<li>Routes verschijnen bij de routebron Signal K.</li>
-<li>Trajecten verschijnen als routes bij de routebron Signal K.</li>
-<li>POI’s worden als Signal K-waypoints opgeslagen.</li>
-<li>POI-archieven worden als Signal K-waypoints met de archiefnaam opgeslagen.</li>
-<li>Barrièresets staan als GeoJSON-bestanden op pagina 2.</li>
-<li>Gearchiveerde tracks verschijnen als GPX-bestanden bij <strong>GPX (Pi)</strong>.</li>
-<li>GRIB-bestanden verschijnen bij GRIB-bestand laden.</li>
-</ul>
-<p>Voor qtVlm-routes en POI’s is Python 3 op de Pi vereist. Voer voor gps en wind het IP-adres van de Pi en poort <strong>10110</strong> in bij <strong>NMEA-verbindingen → Inkomend → Netwerkbronnen → TCP</strong>. De boot-Pi gebruikt standaard <code>10.42.0.1</code>. Signal K moet de gewenste NMEA 0183-zinnen uitvoeren.</p>
 <h3>Eigen GRIB-bestand</h3>
 <ol>
-<li>Schakel op pagina 2 <strong>qtVlm-ontvangst inschakelen</strong> in. Verstuur het GRIB-bestand vanuit qtVlm. Het ontvangen bestand verschijnt op pagina 2.</li>
+<li>Schakel op pagina 3 <strong>qtVlm-ontvangst inschakelen</strong> in. Verstuur het GRIB-bestand vanuit qtVlm. Het ontvangen bestand verschijnt op pagina 3.</li>
 <li>Kies op pagina 1 <strong>Eigen GRIB-bestand</strong> in de providerlijst en klik onder de opgeslagen weerrun op <strong>GRIB-bestand laden</strong>.</li>
 <li>Selecteer het bestand bij <strong>Opgeslagen GRIB-bestanden</strong> en klik op <strong>Bestand gebruiken</strong>.</li>
 <li>Selecteer zo nodig de gewenste velden bij <strong>Extra gegevens ophalen</strong>. Klik daarna rechts op <strong>GRIB verwerken</strong>.</li>
 <li>Toon de ingelezen waarden in de tabel via <strong>Extra kolommen</strong>.</li>
 </ol>
 <p>Heb je al een bestand, begin dan bij stap 2. In het dialoogvenster kun je een bestand uploaden, een absoluut pad op de Pi invoeren of een directe HTTP(S)-downloadlink gebruiken. Geef de link een naam om deze als bron op te slaan.</p>
-<p>Op pagina 2 toont <strong>Directe qtVlm-import</strong> de opgeslagen GRIB-bestanden met importdatum en tijd. Klik rechts naast het bestand op <strong>Verwijderen</strong> en bevestig.</p>
+<p>Op pagina 3 toont <strong>Directe qtVlm-import</strong> de opgeslagen GRIB-bestanden met importdatum en tijd. Klik rechts naast het bestand op <strong>Verwijderen</strong> en bevestig.</p>
 <p>Zowel het bestand als de weerrun is offline beschikbaar. Voor GRIB-verwerking moet op de Pi <code>libeccodes-tools</code> zijn geïnstalleerd.</p>
 <p>Goede vaart/C</p>
+<section>
+<h3>Routebron AvNav</h3>
+<ol><li>Voer op <strong>pagina 3, onder qtVlm</strong>, het AvNav-adres met poort in. Gebruik <code>http://localhost:8080</code> als AvNav op dezelfde Pi draait als Signal K; gebruik anders het adres en de poort van het andere apparaat.</li><li>Klik op <strong>Adres gebruiken</strong>. Hetzelfde adres kan ook in de <strong>Signal K-plug-inconfiguratie</strong> worden opgeslagen.</li><li>Kies op pagina 1 <strong>Routebron → AvNav</strong>.</li><li>Vernieuw na wijzigingen in AvNav de routelijst met <strong>↻</strong>. De routes worden niet voortdurend gesynchroniseerd.</li></ol>
+<p>AvNav moet geïnstalleerd en bereikbaar zijn vanaf de Signal K-Pi.</p>
+
+<h3>Waypointweer door de tijd – pagina 2</h3><ol>
+<li>Kies op pagina 1 een route en klik op het waypointnummer of de naam in de routetabel. Het waypoint wordt gemarkeerd.</li><li>De knop <strong>Waypointweer door de tijd</strong> onder de routenaam wordt actief en opent pagina 2. Zonder gekozen waypoint is de knop uitgeschakeld.</li><li>Pagina 2 toont eerst routenaam en waypointnummer. Kies een eigen <strong>Provider:</strong>, onafhankelijk van pagina 1. Kies bij een eigen GRIB ook een opgeslagen bestand.</li><li>Klik op <strong>Waypointweer downloaden</strong> of op GRIB verwerken. Alleen de pagina openen of een aanbieder kiezen haalt geen weergegevens op.</li><li>Na een geslaagde aanvraag lopen datum en tijd van links naar rechts en staan weervelden en eenheden in afzonderlijke kolommen onder elkaar. Schuif horizontaal voor latere tijden.</li><li>Klik op een tijdkolom om die te markeren en nogmaals om de markering te wissen. Gebruik <strong>Waypointweer vernieuwen</strong> voor een nieuwe aanvraag.</li></ol>
+<p>Voor een bewuste aanvraag worden geen oude gegevens of ophaaltijd getoond. Bij een fout verschijnt geen succesdatum. Een ander waypoint, andere aanbieder of ander GRIB-bestand wist de resultaten.</p><p><strong>Opgehaald op</strong> is de voltooiingstijd van de aangevraagde gegevens, niet de modelrun. Kolommen tonen de geleverde verwachtingstijden in de lokale tijdzone. De aanbieder of Pi kan bestaande modelrasters gebruiken. Een lokaal GRIB toont de verwerkingstijd.</p><p>Ontbrekende waarden zijn <strong>—</strong>. Atmosfeer- en zeegegevens worden alleen bij gelijke tijdstippen gecombineerd. De tabel geldt voor één waypoint en verandert routevoortgang, ETA en actieve navigatie niet. Ze wordt niet als weerrun van de gehele route opgeslagen. Oude positiegegevens of routeweer worden hier niet automatisch geopend. Offline kunnen opgeslagen aanvragen worden gekozen of lokale GRIB-bestanden worden verwerkt.</p>
+</section>
+<section><p>Rechts van de aanbieder toont <strong>Opgehaald weer</strong> opgeslagen aanvragen voor dit waypoint en deze aanbieder met datum en tijd. Geslaagde aanvragen worden op de Pi opgeslagen. Kies een opgeslagen aanvraag bewust om deze te tonen; de oorspronkelijke ophaaltijd blijft staan. Opgeslagen gegevens zijn ook offline beschikbaar.</p><p>Rechtsboven staan voorbereiding, download, verwerking, opslag, voltooiing en fouten, met het aantal gedownloade bytes. Het percentage geldt voor de huidige bestandsdownload als de totale grootte bekend is. Anders en tijdens verwerking staat <strong>— %</strong>. Er wordt niets geschat. Na voltooiing verschijnt 100 %. Bestaande modelrasters kunnen zonder nieuwe download gebruikt worden.</p></section>
 </article>

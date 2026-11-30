@@ -4,8 +4,8 @@ This repository contains two separately licensed projects:
 
 | Project | Version | License |
 | --- | --- | --- |
-| Signal K route weather app, `incoming/signalk-route-weather/` | 1.1.47 | [MIT](incoming/signalk-route-weather/LICENSE) |
-| OpenCPN Signal K Route Sender, `incoming/signalk-route-sender/` | 0.5.6 | [GNU GPL version 2 or later](incoming/signalk-route-sender/LICENSE) |
+| Signal K route weather app, `incoming/signalk-route-weather/` | 1.1.52 | [MIT](incoming/signalk-route-weather/LICENSE) |
+| OpenCPN Signal K Route Sender, `incoming/signalk-route-sender/` | 0.5.7 | [GNU GPL version 2 or later](incoming/signalk-route-sender/LICENSE) |
 
 The OpenCPN Route Sender source and its project assets are Copyright (c) 2026
 SignalKuser and distributed under the GNU General Public License, version 2

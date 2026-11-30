@@ -1,32 +1,47 @@
 # Creates an OpenCPN Plugin Manager tarball from the verified Windows x86 build.
 [CmdletBinding()]
-param()
+param(
+    [string]$SourceDll = (Join-Path $PSScriptRoot 'incoming\signalk-route-sender\build-win32\Release\signalk_route_sender_pi.dll')
+)
 
 $ErrorActionPreference = 'Stop'
 $packageDir = Join-Path $PSScriptRoot 'incoming\signalk-route-sender\package'
-$version = '0.5.6'
+$version = '0.5.7'
 $stageName = "SignalKRouteSender-v$version-msvc-wx32-10.0.26100-x86"
 $stageDir = Join-Path $packageDir $stageName
-$sourceDll = Join-Path $PSScriptRoot 'incoming\signalk-route-sender\build-win32\Release\signalk_route_sender_pi.dll'
 $pluginDir = Join-Path $stageDir 'plugins'
 $pluginDataDir = Join-Path $pluginDir 'signalk_route_sender_pi'
 $targetDll = Join-Path $pluginDir 'signalk_route_sender_pi.dll'
 $metadataPath = Join-Path $stageDir 'metadata.xml'
-$helpFile = Join-Path $PSScriptRoot 'incoming\signalk-route-sender\assets\SignalKRouteSender_Hilfe_DE.txt'
-$targetHelpFile = Join-Path $pluginDataDir 'SignalKRouteSender_Hilfe_DE.txt'
+$helpDir = Join-Path $PSScriptRoot 'incoming\signalk-route-sender\assets'
+$helpFiles = @('DE', 'NL', 'GB', 'FR') | ForEach-Object {
+    Join-Path $helpDir "SignalKRouteSender_Hilfe_$_.txt"
+}
 $tarballPath = Join-Path $packageDir "SignalKRouteSender-v$version`_msvc-wx32-10.0.26100-x86.tar.gz"
 
-if (-not (Test-Path -LiteralPath $sourceDll)) {
-    throw "Built plugin DLL not found: $sourceDll"
+if (-not (Test-Path -LiteralPath $SourceDll -PathType Leaf)) {
+    throw "Built plugin DLL not found: $SourceDll"
 }
-if (-not (Test-Path -LiteralPath $helpFile)) {
-    throw "Plugin help file not found: $helpFile"
+$binary = [IO.File]::ReadAllBytes($SourceDll)
+if ($binary.Length -lt 64 -or [BitConverter]::ToUInt16($binary, 0) -ne 0x5A4D) {
+    throw "Invalid Windows DLL: $SourceDll"
+}
+$peOffset = [BitConverter]::ToInt32($binary, 0x3C)
+if ($peOffset -lt 0 -or $peOffset -gt ($binary.Length - 6) -or
+    [BitConverter]::ToUInt32($binary, $peOffset) -ne 0x4550 -or
+    [BitConverter]::ToUInt16($binary, ($peOffset + 4)) -ne 0x014C) {
+    throw "The plugin DLL is not Windows x86 (32-bit): $SourceDll"
+}
+foreach ($helpFile in $helpFiles) {
+    if (-not (Test-Path -LiteralPath $helpFile -PathType Leaf)) {
+        throw "Plugin help file not found: $helpFile"
+    }
 }
 
 New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
 New-Item -ItemType Directory -Force -Path $pluginDataDir | Out-Null
-Copy-Item -LiteralPath $sourceDll -Destination $targetDll -Force
-Copy-Item -LiteralPath $helpFile -Destination $targetHelpFile -Force
+Copy-Item -LiteralPath $SourceDll -Destination $targetDll -Force
+Copy-Item -LiteralPath $helpFiles -Destination $pluginDataDir -Force
 
 $metadata = @"
 <?xml version="1.0" encoding="UTF-8"?>

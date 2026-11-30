@@ -1,39 +1,27 @@
-Signal K Route Sender 0.5.6
+Signal K Route Sender 0.5.7
 ==========================
 
 Verbindung
 ----------
-Unter OpenCPN > Optionen > Verbindungen eine Signal-K-Verbindung mit
-Serveradresse und Port (normalerweise 3000) einrichten und aktivieren. Falls der Server
-eine Anmeldung verlangt, unter Erweitert den Auth Token eintragen und
-die Einstellungen mit OK uebernehmen.
+Unter OpenCPN → Optionen → Verbindungen eine Signal-K-Verbindung mit Serveradresse und Port (normalerweise 3000) einrichten und aktivieren. Falls der Server eine Anmeldung verlangt, unter Erweitert den Auth Token eintragen und die Einstellungen mit OK übernehmen.
 
-Der Sender verwendet automatisch die aktivierte Signal-K-Verbindung.
-Bei mehreren gueltigen, aktivierten Verbindungen hat ein eindeutiger
-Eintrag auf Port 3000 Vorrang. Ist kein Ziel eindeutig, zeigt der Sender
-den Grund an. Host, Port und Auth Token stammen aus OpenCPN.
+Der Sender verwendet automatisch die aktivierte Signal-K-Verbindung. Bei mehreren gültigen, aktivierten Verbindungen hat ein eindeutiger Eintrag auf Port 3000 Vorrang. Ist kein Ziel eindeutig, zeigt der Sender den Grund an. Host, Port und Auth Token stammen aus OpenCPN.
 
 Benutzer und Token
 ------------------
-Auf dem Zielserver muss ein Signal-K-Benutzer mit Schreibrecht fuer
-Routen vorhanden sein. Den Token im Terminal des Servers erzeugen:
+Auf dem Zielserver muss ein Signal-K-Benutzer mit Schreibrecht für Routen vorhanden sein. Den Token im Terminal des Servers erzeugen:
 
   signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json
 
-opencpn durch den vorhandenen Signal-K-Benutzernamen ersetzen. -e 1y
-setzt die Gueltigkeit auf ein Jahr. -s muss auf die security.json des
-Zielservers zeigen. Den ausgegebenen Token im OpenCPN-Verbindungsmanager
-unter Auth Token eintragen.
+opencpn durch den vorhandenen Signal-K-Benutzernamen ersetzen. -e 1y setzt die Gültigkeit auf ein Jahr. -s muss auf die security.json des Zielservers zeigen. Den ausgegebenen Token in der OpenCPN-Verbindung unter Auth Token eintragen.
 
 Routenversand
 -------------
-Fuer mehrere Routen das Signal-K-Symbol in der OpenCPN-Werkzeugleiste
-anklicken, Routen auswaehlen und auf Senden klicken. Fuer eine einzelne
-Route im Rechtsklick-Menue "Route an Signal K senden" waehlen.
+Für mehrere Routen das Signal-K-Symbol in der seitlichen OpenCPN-Werkzeugleiste anklicken, Routen auswählen und auf Senden klicken. Für eine einzelne Route im Rechtsklickmenü „Route an Signal K senden“ wählen.
 
-Jede Route kommt als eigener Eintrag in Signal K an. Das Ergebnis zeigt
-das verwendete Ziel und den Status jeder Route. Beim erneuten Versand wird die gespeicherte
-Signal-K-Routen-ID fuer dieses Ziel zur Aktualisierung verwendet.
+Jede Route kommt als eigener Eintrag in Signal K an. Das Ergebnis zeigt das verwendete Ziel und den Status jeder Route. Beim erneuten Versand wird die gespeicherte Signal-K-Routen-ID für dieses Ziel zur Aktualisierung verwendet.
+
+Im OpenCPN-Routenmanager kannst du mehrere getrennte Strecken auswählen und gemeinsam in einer GPX-Datei speichern. Jede Strecke bleibt darin als eigenständige Route erhalten. Im WeatherRoute Importer kannst du unter „GPX-Route“ jede Strecke separat auswählen und dafür Wetter abrufen. Enthält die Datei nur eine Route, entfällt dieses Auswahlfeld.
 
 Referenzen
 ----------

@@ -1,10 +1,10 @@
 # Source code
 
-This source snapshot contains the Signal K app **1.1.47** and the OpenCPN
-Route Sender **0.5.6**. Publishing the source does not create new app versions.
+This repository contains the Signal K app **1.1.52** and the OpenCPN
+Route Sender **0.5.7**.
 
 - [Signal K app](incoming/signalk-route-weather/): server plugin, web app,
-  translated help, screenshots and qtVlm tests.
+  translated help, screenshots and automated tests.
 - [OpenCPN Route Sender](incoming/signalk-route-sender/): active C++ source,
   CMake project and plugin assets.
 - [Licenses](LICENSING.md): MIT for the Signal K app; GPL-2.0-or-later for the
@@ -27,7 +27,7 @@ The OpenCPN libraries are pinned to upstream commit
 Requires Node.js 18 or later. Run the included tests from the repository root:
 
 ```sh
-node --test incoming/signalk-route-weather/test/qtvlm.test.js
+npm --prefix incoming/signalk-route-weather test
 ```
 
 Create an npm package from its source directory:
@@ -43,22 +43,29 @@ required by individual weather providers.
 
 ## OpenCPN Route Sender
 
-The existing binary targets Windows x86, OpenCPN 5.14.2 and wxWidgets 3.2.
+The Route Sender was tested with OpenCPN 5.14.2 and wxWidgets 3.2 on
+Windows x86 and Raspberry Pi with Debian 12 ARM64.
 Building requires CMake 3.16 or later, a C++17 compiler, wxWidgets (core,
 base and net), libcurl development files and the pinned OpenCPN API submodule.
 On Windows all dependencies must match the x86 target and compiler runtime.
 
-Configure a build with dependency locations appropriate for your machine:
+Run the Windows build scripts from the repository root:
 
-```sh
-cmake -S incoming/signalk-route-sender -B incoming/signalk-route-sender/build-win32 -A Win32
-cmake --build incoming/signalk-route-sender/build-win32 --config Release --target signalk_route_sender_pi
+```powershell
+.\Get-RouteSender-Win32Downloads.ps1
+.\Install-RouteSender-Win32Tools.ps1
+.\Build-RouteSender-Win32.ps1
 ```
 
-The configure example uses Visual Studio on Windows; provide the wxWidgets and
-CURL CMake locations if they are not discoverable. See CMakeLists.txt for the
-required components. A fresh C++ build was not performed for this source upload.
+On Debian 12 ARM64, inspect the installed OpenCPN target before building:
 
-After a successful Windows x86 build, `Create-RouteSender-PluginTarball.ps1`
-creates the Plugin Manager archive. Built binaries, downloaded build tools,
-old source backups and local installation settings are not part of this snapshot.
+```sh
+cd incoming/signalk-route-sender
+bash Build-RouteSender-Raspi.sh --inspect
+bash Build-RouteSender-Raspi.sh --install-deps
+bash Build-RouteSender-Raspi.sh debian-arm64:12
+```
+
+Use the target shown in OpenCPN's catalogue settings if it differs from the
+example. Both build scripts create an archive that can be imported in the
+OpenCPN Plugin Manager.

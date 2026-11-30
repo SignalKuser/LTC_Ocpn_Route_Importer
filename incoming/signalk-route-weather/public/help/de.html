@@ -1,23 +1,30 @@
 <article lang="de">
 <p>Multi De, NL, GB, FR
 Download:  <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases">https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases</a></p>
-<h3>Requirements</h3>
-<p>OpenCPN, 32-Bit-Version für Windows<br />
-Signal K, Raspberry Pi ARM64</p>
-<h3>Signal K Vorbereitung</h3>
-<p>Das Signal K Plugin (LTC_Ocpn_Route_Importer) kann lokale GPX Dateien verwenden, die auf Windows oder Raspberry liegen.
+<h3>Voraussetzungen</h3>
+<p>Signal K ARM64</p>
+<p>Für GRIB- oder NetCDF-Auswertung Abschnitt „Weitere Installationen“ lesen.</p>
+<h3>Direktimport</h3>
+<ul>
+<li><strong>OpenCPN</strong> (Direktversand): <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender für Windows (32 Bit) und Raspberry Pi (ARM64)</a></li>
+<li><strong>qtVlm</strong> (Port-Konfiguration auf Seite 3, 5555).</li>
+<li><strong>AvNav</strong> (Pfad-/Adresskonfiguration auf Seite 3).</li>
+<li><strong>Signal K</strong>: Allgemeine Direktimporte, zum Beispiel Freeboard-SK und Binnacle.</li>
+</ul>
+<h3>Signal K Vorbereitung für den OpenCPN-Direktimport</h3>
+<p>Das Signal K Plugin (LTC_WeatherRoute_Importer) kann lokale GPX Dateien verwenden, die auf Windows oder Raspberry liegen.
 Eleganter ist allerdings, die Route in OpenCPN zu zeichnen und dann &quot;on the fly&quot; an Signal K zu senden.</p>
 <p>Dazu legt man in Signal K einen User &quot;opencpn&quot;  mit Lese/Schreibrechten an,
 und muss dann im PI-Terminal mit folgendem Befehl einen Token erstellen:</p>
 <pre><code class="language-bash">signalk-generate-token -u opencpn -e 1y -s ~/.signalk/security.json
 </code></pre>
 <p>Das ist nötig, damit später Signal K die Opencpn Daten reinlässt. den Token für später merken bzw. kopieren und speichern.</p>
-<h3>LTC_Ocpn_Route_Importer Installation</h3>
+<h3>LTC_WeatherRoute_Importer Installation</h3>
 <p>das Powershellscript am besten mit dem Plugin in einen Ordner packen und dann dort starten.
 das Plugin und der Signal K Plugin Ordner auf dem Pi  wird automatisch gefunden und dort installiert.
 läuft Signal K schon einmal neu starten und danach in der Signal K Plugin Konfiguration auf &quot;enable&quot; setzen.
 Das Plugin selber erreicht man unter Webapps.</p>
-<h3>weitere Installationen</h3>
+<h3>Weitere Installationen</h3>
 <p>Rasterprovider: Um die Grib Dateien auslesen zu können benötigt der PI &quot;grib_get&quot;
 deshalb installiert man bei Onlinezugang auf dem PI am Terminal:</p>
 <pre><code class="language-bash">sudo apt-get update
@@ -28,21 +35,66 @@ sudo apt-get install python3-gdal  # Met Office UKV (NetCDF)
 <h3>Erwartete Signal-K-Plugins</h3>
 <p>Für SMHI-Vorhersagen in Signal K das Plugin „SMHI Weather Provider“ installieren und aktivieren.</p>
 <h3>OpenCPN-Konfiguration</h3>
-<p>Für den Direktimport von Routen aus OpenCPN ist das externe OpenCPN-Plugin <strong>Signal K Route Sender</strong> erforderlich.</p>
-<p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases/tag/v.1.1.44" target="_blank" rel="noopener noreferrer">GitHub-Release mit Signal K Route Sender</a></p>
-<p>Unter <strong>Assets</strong> das RAR-Archiv herunterladen und entpacken. Das zur OpenCPN-Installation passende Sender-Paket <code>SignalKRouteSender-*.tar.gz</code> in OpenCPN über <strong>Plugins → Plugin importieren</strong> installieren und aktivieren.</p>
+<p><a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender für Windows (32 Bit) und Raspberry Pi (ARM64)</a></p>
+<ul>
+<li>Windows, 32 Bit <code>SignalKRouteSender-v0.5.7_msvc-wx32-10.0.26100-x86.tar.gz</code></li>
+<li>Raspberry Pi, Debian 12, ARM64 <code>SignalKRouteSender-v0.5.7_debian-arm64-12.tar.gz</code></li>
+</ul>
+<p>Wähle für OpenCPN 5.14.2 unter den Release-Dateien das passende Paket. Importiere die <code>.tar.gz</code> direkt über <strong>Optionen → Plugins → Plugin importieren</strong> und aktiviere den Sender.</p>
+<p>Nach einer Änderung an der Signal-K-Verbindung zuerst das Verbindungsfenster bestätigen und anschließend unten in <strong>Optionen</strong> auf <strong>OK</strong> oder <strong>Anwenden</strong> klicken.</p>
 <p>Unter <strong>Optionen → Verbindungen</strong> die Signal-K-Verbindung einrichten und aktivieren. Falls der Server eine Anmeldung verlangt, den Signal-K-Token dort unter <strong>Erweitert → Auth Token</strong> eintragen. Der Sender verwendet diese Verbindung.</p>
 <h3>Opencpn Benutzung</h3>
 <p>In Ocpn eine Route zeichnen. mit der rechten Maus (Kontextmenü) auf einen Wegpunkt, Route und dort am besten unter Eigenschaften einen Namen geben.
 Danach unten unter Route &quot;an Signal K senden&quot;.
 Die GPX Route wird damit nach Signal übertragen und liegt anschliessend unter /signalk/v2/api/resources/routes
-auch andere Signal K Plugins legen dort ihre Routen ab, auch diese können mit LTC_Ocpn_Route_Importer verwendet werden, z.b. Freeboard-SK, Binnacle usw.</p>
-<h3>LTC_Ocpn_Route_Importer Benutzung</h3>
+auch andere Signal K Plugins legen dort ihre Routen ab, auch diese können mit LTC_WeatherRoute_Importer verwendet werden, z.b. Freeboard-SK, Binnacle usw.</p>
+<h3>qtVlm-Direktexport</h3>
+<p>Auf Seite 3 den <strong>qtVlm-Empfang aktivieren</strong>. In qtVlm <strong>Datenaustauscher → Senden</strong> öffnen, den Datentyp und das gewünschte Objekt auswählen und auf <strong>Senden</strong> klicken. Der Empfänger auf dem Raspberry Pi findet den qtVlm-Sender automatisch. Importierte Daten und Fehlermeldungen werden auf Seite 3 angezeigt.</p>
+<p>Beide Geräte müssen im selben lokalen Netz sein, etwa im WLAN des Boots-Pi. Die Firewall muss die Sendersuche über UDP-Port 5555 und die Verbindung vom Pi zum qtVlm-Gerät über TCP-Port 5555 zulassen.</p>
+<ul>
+<li>Route erscheint unter der Routenquelle Signal K.</li>
+<li>Strecke erscheint als Route unter der Routenquelle Signal K.</li>
+<li>POI wird als Signal-K-Wegpunkt gespeichert.</li>
+<li>POIs-Archiv wird als Gruppe von Signal-K-Wegpunkten mit Archivnamen gespeichert.</li>
+<li>Barriere-Sätze stehen als GeoJSON-Dateien auf Seite 3 bereit.</li>
+<li>Archivspuren stehen als GPX-Dateien unter <strong>GPX (Pi)</strong> bereit.</li>
+<li>GRIB-Dateien erscheinen in der Auswahl unter „GRIB-Datei laden“.</li>
+</ul>
+<p>Der Import von qtVlm-Routen und POIs benötigt Python 3 auf dem Pi. Für GPS und Wind unter <strong>NMEA-Verbindungen → Ankommend → Netzwerkquellen → TCP</strong> die Pi-IP und Port <strong>10110</strong> eintragen. Beim Boots-Pi ist die Standard-IP <code>10.42.0.1</code>. Signal K muss die gewünschten NMEA-0183-Sätze ausgeben.</p>
+<h3>LTC_WeatherRoute_Importer Benutzung</h3>
 <p>Auf Seite 1 unter <strong>Routenquelle</strong> zwischen <strong>Signal K</strong>, <strong>GPX (Win)</strong> und <strong>GPX (Pi)</strong> wählen. <strong>GPX (Win)</strong> öffnet die Windows-Dateiauswahl und erlaubt eine Mehrfachauswahl. Unter <strong>GPX (Pi)</strong> den Ordnerpfad eingeben, auf <strong>Ordner übernehmen</strong> klicken und die Datei aus der Liste wählen. Enthält eine Datei mehrere Routen, lassen sie sich separat auswählen. Die Wegpunkte erscheinen unten. Unter Provider einen der Wetteranbieter auswählen, dort gibt es unterschiedliche Anbieter. Manche bieten das Wetter für einen bestimmten Zeitpunkt
 nach Koordinaten an, Bei anderen werden automatisch Grib Dateien heruntergeladen, die entsprechenden Koordinaten der Wegpunkte der Grib Datei zugeordnet und so das Wetter ermittelt.</p>
+
+<h3>Routenquelle AvNav</h3>
+<ol>
+<li>Auf <strong>Seite 3 direkt unter qtVlm</strong> die AvNav-Adresse einschließlich Port eingeben, zum Beispiel <code>http://localhost:8080</code>, wenn AvNav auf demselben Pi wie Signal K läuft. Für ein anderes Gerät dessen Adresse und Port verwenden.</li>
+<li><strong>Adresse übernehmen</strong> anklicken. Alternativ lässt sich dieselbe Adresse in der <strong>Signal-K-Plugin-Konfiguration</strong> eintragen und speichern.</li>
+<li>Auf Seite 1 unter <strong>Routenquelle → AvNav</strong> wählen.</li>
+<li>Nach Änderungen in AvNav die Routenliste mit <strong>↻</strong> aktualisieren. Die App übernimmt die gespeicherte Route; sie synchronisiert sie nicht laufend.</li>
+</ol>
+<p>AvNav muss installiert und vom Signal-K-Pi erreichbar sein.</p>
+
+<h3>Wegpunktwetter über Zeit – Seite 2</h3>
+<ol>
+<li>Auf <strong>Seite 1</strong> eine Route auswählen und in der Routentabelle auf die gewünschte <strong>Wegpunktnummer beziehungsweise den Wegpunktnamen</strong> klicken. Der Wegpunkt wird deutlich markiert.</li>
+<li>Unter dem Routennamen wird der Button <strong>Wegpunktwetter über Zeit</strong> aktiv. Er öffnet Seite 2. Ohne Wegpunktauswahl ist er ausgegraut.</li>
+<li>Auf <strong>Seite 2</strong> stehen zuerst der <strong>Routenname und die Wegpunktnummer</strong>. Unter <strong>Provider:</strong> einen eigenen Anbieter für das Wegpunktwetter auswählen. Diese Auswahl ist unabhängig vom Provider auf Seite 1. Bei <strong>Eigene GRIB-Datei</strong> zusätzlich eine gespeicherte Datei auswählen.</li>
+<li>Erst mit <strong>Wegpunktwetter downloaden</strong> den Abruf starten. Bei einer GRIB-Datei auf <strong>GRIB auswerten</strong> klicken. Das Öffnen der Seite und die Providerwahl allein laden keine Wetterdaten.</li>
+<li>Nach erfolgreichem Abruf erscheint die Tabelle. <strong>Datum und Uhrzeit stehen von links nach rechts</strong>, die Wettergrößen und ihre <strong>Einheiten in eigenen Spalten untereinander</strong>. Für spätere Zeiten seitlich scrollen.</li>
+<li>Eine Zeitspalte anklicken, um sie hervorzuheben. Ein erneuter Klick hebt die Markierung auf. Mit <strong>Wegpunktwetter aktualisieren</strong> erneut abrufen.</li>
+</ol>
+<p>Vor dem bewussten Abruf werden keine alten Wetterdaten und kein Abrufdatum angezeigt. Bei einem Fehler erscheint die Fehlermeldung ohne erfolgreiche Ladebestätigung. Ein Wechsel von Wegpunkt, Provider oder GRIB-Datei leert die bisherige Anzeige und erfordert einen neuen Abruf.</p>
+<p><strong>Abgerufen am</strong> bezeichnet den Zeitpunkt, zu dem die App den ausdrücklich gestarteten Abruf erfolgreich abgeschlossen hat. Das ist nicht der Modelllauf: Die Spaltenköpfe nennen die Vorhersagezeiten mit Datum und Ortszeit des Geräts. Der Wetterdienst beziehungsweise der Pi kann bereits vorhandene Modelldaten verwenden. Bei einer lokalen GRIB-Datei steht stattdessen <strong>GRIB ausgewertet am</strong>.</p>
+<p>Je nach Anbieter oder Datei sind Windstärke, Windrichtung, Böen, Temperatur, Luftdruck, Niederschlag, Bewölkung, Luftfeuchte, Sichtweite, Wellen und weitere auswertbare Größen verfügbar. Fehlende Einzelwerte werden mit <strong>—</strong> angezeigt. Atmosphären- und Meereswerte werden nur bei gleichen Vorhersagezeitpunkten zusammengeführt.</p>
+<p>Die Tabelle beschreibt die Wetterentwicklung an <strong>diesem einen Wegpunkt</strong>. Sie verändert weder Routenfortschritt, ETA noch den aktiven Navigationswegpunkt und wird nicht als Wetterlauf der gesamten Route gespeichert. Vorhandene Routen-Wetterläufe und ältere Positionsdaten werden hier nicht automatisch eingeblendet. Ohne Internet ist kein neuer Online-Abruf möglich; eine gespeicherte GRIB-Datei kann mit den installierten Pi-Werkzeugen ausgewertet werden.</p>
+
+<p>Im Dropdown <strong>Route</strong> stehen Übertragungsdatum und Uhrzeit ganz rechts, wenn Signal K einen Zeitstempel für die Route liefert.</p>
 <h3>Wetter downloaden</h3>
+<p>Beim Wechsel der Route den Wetterabruf erneut starten. „Kein neuer Download“ zeigt an, dass die Wetterdaten für die aktuelle Route nicht erneut heruntergeladen werden müssen.</p>
 <p>das Wetter wird heruntergeladen, den Wegpunkten zeitlich zugeordnet und  direkt gespeichert. Auswahl über &quot;Gespeicherter Wetterlauf&quot;.</p>
 <h3>Gespeicherter Wetterlauf</h3>
+<p>Bei einem Wetterlauf mit GRIB- oder NetCDF-Daten steht rechts die tatsächliche Größe der verwendeten Rasterdateien. Unter der Auswahl stehen die Dateinamen und der Hinweis, ob für diesen Lauf neue Daten übertragen wurden. Ältere Wetterläufe ohne gespeicherte Zuordnung zeigen keine Rastergröße. Bei Punktvorhersagen ist die Größe als Wetterlauf gekennzeichnet.</p>
+<p>Auf Seite 3 zeigt die Liste „Gespeicherte Rasterdaten“ Dateiname, Dateigröße und Download-Datum mit Uhrzeit. Der Modelllauf erscheint separat in UTC, soweit er aus dem Dateinamen erkennbar ist. Fehlt der ursprüngliche Downloadzeitpunkt, wird das Dateidatum angezeigt.</p>
 <p>Auswahl für mehrere Versionen vom gleichen oder anderen Providern. Kann dort gelöscht werden.
 Kann sinnvoll sein um verschiedene Provider bei einer Route zu vergleichen.</p>
 <h3>SOG - Planwert</h3>
@@ -135,29 +187,17 @@ Als Kursreferenz verwendet sie bei aktivierter Option das verfügbare Heading, s
 <strong>/signalk/v2/api/resources/routes</strong>	                       Liste der in Signal K gespeicherten Routen. Beim Löschen spricht die App die einzelne Route unter /signalk/v2/api/resources/routes/&lt;Routen-ID&gt; an.<br />
 <strong>/signalk/v2/api/weather/_providers</strong>	                       Liste der in Signal K registrierten Wetteranbieter, etwa SMHI.<br />
 <strong>/signalk/v2/api/weather/forecasts/point</strong>	                       Punktvorhersage eines in Signal K registrierten Wetteranbieters. Die App übergibt Anbieter und Wegpunktkoordinaten.</p>
-<h3>qtVlm-Direktexport</h3>
-<p>Auf Seite 2 den <strong>qtVlm-Empfang aktivieren</strong>. In qtVlm <strong>Datenaustauscher → Senden</strong> öffnen, den Datentyp und das gewünschte Objekt auswählen und auf <strong>Senden</strong> klicken. Der Empfänger auf dem Raspberry Pi findet den qtVlm-Sender automatisch. Importierte Daten und Fehlermeldungen werden auf Seite 2 angezeigt.</p>
-<p>Beide Geräte müssen im selben lokalen Netz sein, etwa im WLAN des Boots-Pi. Die Firewall muss die Sendersuche über UDP-Port 5555 und die Verbindung vom Pi zum qtVlm-Gerät über TCP-Port 5555 zulassen.</p>
-<ul>
-<li>Route erscheint unter der Routenquelle Signal K.</li>
-<li>Strecke erscheint als Route unter der Routenquelle Signal K.</li>
-<li>POI wird als Signal-K-Wegpunkt gespeichert.</li>
-<li>POIs-Archiv wird als Gruppe von Signal-K-Wegpunkten mit Archivnamen gespeichert.</li>
-<li>Barriere-Sätze stehen als GeoJSON-Dateien auf Seite 2 bereit.</li>
-<li>Archivspuren stehen als GPX-Dateien unter <strong>GPX (Pi)</strong> bereit.</li>
-<li>GRIB-Dateien erscheinen in der Auswahl unter „GRIB-Datei laden“.</li>
-</ul>
-<p>Der Import von qtVlm-Routen und POIs benötigt Python 3 auf dem Pi. Für GPS und Wind unter <strong>NMEA-Verbindungen → Ankommend → Netzwerkquellen → TCP</strong> die Pi-IP und Port <strong>10110</strong> eintragen. Beim Boots-Pi ist die Standard-IP <code>10.42.0.1</code>. Signal K muss die gewünschten NMEA-0183-Sätze ausgeben.</p>
 <h3>Eigene GRIB-Datei</h3>
 <ol>
-<li>Auf Seite 2 den <strong>qtVlm-Empfang aktivieren</strong>. In qtVlm die GRIB-Datei senden. Auf Seite 2 wird die empfangene Datei angezeigt.</li>
+<li>Auf Seite 3 den <strong>qtVlm-Empfang aktivieren</strong>. In qtVlm die GRIB-Datei senden. Auf Seite 3 wird die empfangene Datei angezeigt.</li>
 <li>Auf Seite 1 im Provider-Menü <strong>Eigene GRIB-Datei</strong> wählen und unter <strong>Gespeicherter Wetterlauf</strong> auf <strong>GRIB-Datei laden</strong> klicken.</li>
 <li>Unter <strong>Gespeicherte GRIB-Dateien</strong> die Datei auswählen und auf <strong>Datei übernehmen</strong> klicken.</li>
 <li>Unter <strong>Zusatzdaten abrufen</strong> bei Bedarf die gewünschten Felder auswählen. Dann rechts auf <strong>GRIB auswerten</strong> klicken.</li>
 <li>Unter <strong>Zusatzspalten</strong> die eingelesenen Zusatzwerte in der Tabelle einblenden.</li>
 </ol>
 <p>Wer eine eigene Datei hat, kann bei Schritt 2 beginnen. Im Dialog lässt sich eine Datei vom eigenen Gerät hochladen, ein absoluter Pfad auf dem Pi eingeben oder ein direkter HTTP(S)-Downloadlink verwenden. Mit einem Namen lässt sich der Link als Quelle speichern.</p>
-<p>Auf Seite 2 stehen die gespeicherten GRIB-Dateien unter <strong>qtVlm-Direktimport</strong> mit Importdatum und Uhrzeit. Zum Entfernen rechts neben der Datei auf <strong>Löschen</strong> klicken und bestätigen.</p>
+<p>Auf Seite 3 stehen die gespeicherten GRIB-Dateien unter <strong>qtVlm-Direktimport</strong> mit Importdatum und Uhrzeit. Zum Entfernen rechts neben der Datei auf <strong>Löschen</strong> klicken und bestätigen.</p>
 <p>Die Datei und der daraus berechnete Wetterlauf stehen offline zur Verfügung. Für die GRIB-Auswertung muss auf dem Pi <code>libeccodes-tools</code> installiert sein.</p>
 <p>Handbreit/C</p>
+<section><p>Rechts neben dem Provider steht <strong>Abgerufenes Wetter</strong>. Dort lassen sich gespeicherte Abrufe dieses Wegpunkts und Providers anhand von <strong>Datum und Uhrzeit</strong> auswählen. Neue erfolgreiche Abrufe werden auf dem Pi gespeichert und erscheinen in der Auswahl. Ein gespeicherter Abruf wird erst nach seiner bewussten Auswahl angezeigt. Sein ursprüngliches Abrufdatum bleibt erhalten. Diese Auswahl steht auch offline zur Verfügung.</p><p><strong>Oben rechts</strong> erscheinen Vorbereitung, Download, Auswertung, Speicherung sowie Abschluss- und Fehlermeldungen. Angezeigt wird die bisher heruntergeladene Datenmenge. Die Prozentanzeige bezieht sich auf den aktuellen Dateidownload, wenn dessen Gesamtgröße bekannt ist. Bei unbekannter Größe oder während der Auswertung steht <strong>— %</strong>; es wird kein Fortschritt geschätzt. Nach erfolgreichem Abschluss steht 100 %. Ein Abruf aus bereits vorhandenen Modelldaten kann ohne neuen Rohdaten-Download erfolgen.</p></section>
 </article>

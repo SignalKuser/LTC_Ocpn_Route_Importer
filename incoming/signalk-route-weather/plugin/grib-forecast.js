@@ -1,5 +1,7 @@
 'use strict'
 
+const { finishRasterDownload } = require('./raster-file')
+
 const { execFile } = require('node:child_process')
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs/promises')
@@ -21,12 +23,16 @@ function requireResponse(response, provider) {
 async function readDownload(response, onBytes, limit = Infinity) {
   const chunks = []
   let size = 0
+  const length = Number(response.headers.get('content-length'))
+  const total = Number.isSafeInteger(length) && length > 0 && !response.headers.get('content-encoding') ? length : null
   for await (const chunk of response.body) {
     size += chunk.byteLength
-    onBytes?.(chunk.byteLength)
+    onBytes?.(chunk.byteLength, { received: size, total,
+      percent: total === null || size > total ? null : Math.floor(size / total * 100), phase: 'download' })
     if (size > limit) throw new Error('Weather response exceeds the allowed download size')
     chunks.push(chunk)
   }
+  onBytes?.(0, { received: size, total, percent: null, phase: 'processing' })
   return Buffer.concat(chunks, size)
 }
 
@@ -48,7 +54,7 @@ async function downloadGrid(directory, name, url, onBytes) {
   const temporary = path.join(directory, `${randomUUID()}.part`)
   try {
     await fs.writeFile(temporary, bytes, { flag: 'wx' })
-    await fs.rename(temporary, filename)
+    await finishRasterDownload(temporary, filename)
   } finally {
     await fs.rm(temporary, { force: true })
   }
@@ -109,11 +115,13 @@ async function readGrid(filename, latitude, longitude, keys, where) {
   return stdout
 }
 
-async function readForecast(filename, latitude, longitude, source) {
-  return parseForecasts(await readGrid(filename, latitude, longitude, 'shortName:s'), source)
+async function readForecast(filename, latitude, longitude, source, onFile) {
+  const records = parseForecasts(await readGrid(filename, latitude, longitude, 'shortName:s'), source)
+  onFile?.(filename)
+  return records
 }
 
-async function fetchFmiForecast(directory, latitude, longitude, onBytes) {
+async function fetchFmiForecast(directory, latitude, longitude, onBytes, onFile) {
   await requireGribTool()
   const south = Math.floor(latitude * 4) / 4
   const west = Math.floor(longitude * 4) / 4
@@ -129,7 +137,7 @@ async function fetchFmiForecast(directory, latitude, longitude, onBytes) {
     downloads.set(key, downloadGrid(directory, name, url, onBytes).finally(() => downloads.delete(key)))
   }
   const filename = await downloads.get(key)
-  return readForecast(filename, latitude, longitude, 'FMI HARMONIE')
+  return readForecast(filename, latitude, longitude, 'FMI HARMONIE', onFile)
 }
 
 module.exports = { fetchFmiForecast, requireResponse, requireGribTool, readForecast, readDownload, readGrid, parseForecasts }
