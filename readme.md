@@ -1,9 +1,8 @@
 ## LTC_WeatherRoute_Importer 1.1.52
 
 
-## LTC_RouteWeather_Importer1.1.50
-
-
+## LTC_WeatherRoute_Importer1.1.50
+Name changed because other direct import options are also possible
 ## LTC_Ocpn_Route_Importerv.1.1.47
 
 incl.OcpnPlugin-----
