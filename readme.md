@@ -1,7 +1,7 @@
 ## LTC_WeatherRoute_Importer 1.1.52
 
 
-## LTC_RouteWeather_Importer1.1.50.rar
+## LTC_RouteWeather_Importer1.1.50
 
 
 ## LTC_Ocpn_Route_Importerv.1.1.47
