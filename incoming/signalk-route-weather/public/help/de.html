@@ -9,7 +9,8 @@ Download:  <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/relea
 <li><strong>OpenCPN</strong> (Direktversand): <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender für Windows (32 Bit) und Raspberry Pi (ARM64)</a></li>
 <li><strong>qtVlm</strong> (Port-Konfiguration auf Seite 3, 5555).</li>
 <li><strong>AvNav</strong> (Pfad-/Adresskonfiguration auf Seite 3).</li>
-<li><strong>Signal K</strong>: Allgemeine Direktimporte, zum Beispiel Freeboard-SK und Binnacle.</li>
+<li>Signal K zeigt direkt importierte Routen aus OpenCPN und qtVlm.</li>
+<li>Wähle <strong>Freeboard</strong> und klicke auf <strong>Route übernehmen</strong>. Suche die gewünschte Route und bestätige die Auswahl. Die Übernahme wird in diesem Browser gespeichert.</li>
 </ul>
 <h3>Signal K Vorbereitung für den OpenCPN-Direktimport</h3>
 <p>Das Signal K Plugin (LTC_WeatherRoute_Importer) kann lokale GPX Dateien verwenden, die auf Windows oder Raspberry liegen.
@@ -46,8 +47,8 @@ sudo apt-get install python3-gdal  # Met Office UKV (NetCDF)
 <h3>Opencpn Benutzung</h3>
 <p>In Ocpn eine Route zeichnen. mit der rechten Maus (Kontextmenü) auf einen Wegpunkt, Route und dort am besten unter Eigenschaften einen Namen geben.
 Danach unten unter Route &quot;an Signal K senden&quot;.
-Die GPX Route wird damit nach Signal übertragen und liegt anschliessend unter /signalk/v2/api/resources/routes
-auch andere Signal K Plugins legen dort ihre Routen ab, auch diese können mit LTC_WeatherRoute_Importer verwendet werden, z.b. Freeboard-SK, Binnacle usw.</p>
+Die Route wird an Signal K übertragen und erscheint im Routenmenü unter <strong>Signal K</strong>.
+</p>
 <h3>qtVlm-Direktexport</h3>
 <p>Auf Seite 3 den <strong>qtVlm-Empfang aktivieren</strong>. In qtVlm <strong>Datenaustauscher → Senden</strong> öffnen, den Datentyp und das gewünschte Objekt auswählen und auf <strong>Senden</strong> klicken. Der Empfänger auf dem Raspberry Pi findet den qtVlm-Sender automatisch. Importierte Daten und Fehlermeldungen werden auf Seite 3 angezeigt.</p>
 <p>Beide Geräte müssen im selben lokalen Netz sein, etwa im WLAN des Boots-Pi. Die Firewall muss die Sendersuche über UDP-Port 5555 und die Verbindung vom Pi zum qtVlm-Gerät über TCP-Port 5555 zulassen.</p>

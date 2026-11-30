@@ -8,6 +8,24 @@
     return 'Signal K'
   }
 
+  function isGpxSource(source) {
+    return source === 'gpx-win' || source === 'gpx-pi'
+  }
+
+  function canAdoptFreeboardRoute(route) {
+    return Boolean(route.id) && route.origin === 'Signal K' && !/^blocked-route-\d+$/.test(route.id)
+  }
+
+  function routesForSource(routes, source, freeboardIds) {
+    if (source === 'avnav') return routes
+    if (source === 'signalk') return routes.filter(({ origin }) => origin === 'Ocpn' || origin === 'qtVlm')
+    if (source === 'freeboard') {
+      return routes.filter((route) => canAdoptFreeboardRoute(route) && freeboardIds.has(route.id))
+        .map((route) => ({ ...route, origin: 'Freeboard' }))
+    }
+    return []
+  }
+
   function timestamp(record) {
     const value = record.date || record.timestamp || record.validTime || record.time
     const time = Date.parse(typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(value) ? `${value}Z` : value)
@@ -63,7 +81,7 @@
     return { rows: [...rows.values()], columns: [...cells].sort(([a], [b]) => a - b).map(([time, values]) => ({ time, values })) }
   }
 
-  const api = { routeOrigin, positionForecast }
+  const api = { routeOrigin, isGpxSource, canAdoptFreeboardRoute, routesForSource, positionForecast }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else root.RouteTools = api
 })(globalThis)

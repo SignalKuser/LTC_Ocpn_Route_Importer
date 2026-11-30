@@ -1,4 +1,4 @@
-# LTC_WeatherRoute_Importer v.1.1.52
+# LTC_WeatherRoute_Importer v.1.1.53
 
 The Route dropdown shows transfer dates and times when available. For weather runs that use raster files, the Saved Weather Run dropdown shows the size of the raster data used. The details show the filenames and whether new data was transferred. Page 3 shows the download time or, for older files, the file date.
 
@@ -12,9 +12,10 @@ The Route dropdown shows transfer dates and times when available. For weather ru
 |---|---|
 | **OpenCPN** | For direct transfer, install **Signal K Route Sender 0.5.7**. It uses your configured Signal K connection and can send one or several routes. Release packages are provided for OpenCPN 5.14.2 on Windows 32-bit and Raspberry Pi with Debian 12 ARM64. [OpenCPN packages on GitHub](https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases) |
 | **qtVlm** | Enable the qtVlm receiver on page 3 and send routes or GRIB files through **Data Exchanger**. Imported routes appear under **Signal K**. |
-| **Signal K / Freeboard-SK** | Choose a route stored on the same Signal K server. Routes created in Freeboard-SK appear here after refreshing the route list. |
+| **Signal K** | Choose a route sent directly from OpenCPN or qtVlm. |
+| **Freeboard** | Click **Add route**, find a route on the Signal K server and confirm. This browser remembers the selected route by its ID. |
 | **AvNav** | Configure the AvNav address including port on **page 3 below qtVlm**, or in the **Signal K plugin configuration**. On page 1, select **AvNav** as the route source. The app reads saved routes directly from AvNav. |
-| **GPX** | Use **GPX (Win)** to select files on the device running your browser, including Windows or Android or **GPX (Pi)** to open files from a folder on the Signal K Pi. If a file contains several routes or tracks, choose the one you want. |
+| **GPX** | Use **GPX (Win)** to select files on the device running your browser, including Windows or Android or **GPX (Pi)** to open files from a folder on the Signal K Pi. The Pi also lists GPX tracks received directly from qtVlm. If a file contains several routes or tracks, choose the one you want. |
 
 ## Weather along the route
 

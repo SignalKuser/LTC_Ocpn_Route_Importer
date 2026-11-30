@@ -120,8 +120,12 @@ h1 { margin: 0; color: var(--deep); font: 600 clamp(26px, 3.7vw, 38px)/1.04 'Spa
 .grib-form > input[hidden] { display: none; }
 .grib-url-form input { grid-column: 1 / -1; }
 .grib-url-form button { justify-self: start; }
-#grib-dialog, #gpx-pi-dialog { width: min(600px, calc(100vw - 32px)); max-height: 90vh; padding: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-#grib-dialog::backdrop, #gpx-pi-dialog::backdrop { background: #0b253a88; }
+#grib-dialog, #gpx-pi-dialog, #freeboard-dialog { width: min(600px, calc(100vw - 32px)); max-height: 90vh; padding: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+#grib-dialog::backdrop, #gpx-pi-dialog::backdrop, #freeboard-dialog::backdrop { background: #0b253a88; }
+#freeboard-form { display: grid; gap: 8px; margin-top: 12px; }
+#freeboard-form > :is(input, select) { width: 100%; min-width: 0; }
+#freeboard-form > button { justify-self: start; }
+#freeboard-status:empty { display: none; }
 #qtvlm-enable { width: 16px; min-height: 16px; height: 16px; margin: 12px 4px 0 0; vertical-align: middle; }
 #download-extras > summary { height: 43px; line-height: 21px; }
 .extra-picker { position: relative; min-width: 0; }

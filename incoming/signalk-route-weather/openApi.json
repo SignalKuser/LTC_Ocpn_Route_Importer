@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "LTC_WeatherRoute_Importer v.1.1.52 API",
-    "version": "1.1.52",
+    "title": "LTC_WeatherRoute_Importer v.1.1.53 API",
+    "version": "1.1.53",
     "description": "Route weather providers, saved forecast runs, LTC harmonic current predictions, and polar settings."
   },
   "servers": [

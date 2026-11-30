@@ -484,7 +484,30 @@ const elements = Object.fromEntries([
   'polar-directory', 'save-polar-directory', 'polar-select', 'current-directory', 'save-current-directory', 'current-datasets-status'
 ].map((id) => [id, document.getElementById(id)]))
 
+Object.assign(translations.de, {
+  'Adopt route': 'Route übernehmen', 'Find Signal K route': 'Signal-K-Route suchen',
+  'Available routes': 'Verfügbare Routen', 'No matching routes': 'Keine passenden Routen verfügbar.',
+  'Points in route': '{count} Punkte'
+})
+Object.assign(translations.nl, {
+  'Adopt route': 'Route overnemen', 'Find Signal K route': 'Signal K-route zoeken',
+  'Available routes': 'Beschikbare routes', 'No matching routes': 'Geen passende routes beschikbaar.',
+  'Points in route': '{count} punten'
+})
+Object.assign(translations.gb, {
+  'Adopt route': 'Add route', 'Find Signal K route': 'Find Signal K route',
+  'Available routes': 'Available routes', 'No matching routes': 'No matching routes available.',
+  'Points in route': '{count} points'
+})
+Object.assign(translations.fr, {
+  'Adopt route': 'Ajouter une route', 'Find Signal K route': 'Rechercher une route Signal K',
+  'Available routes': 'Routes disponibles', 'No matching routes': 'Aucune route correspondante.',
+  'Points in route': '{count} points'
+})
+
 const state = {
+  freeboardIds: new Set(),
+  freeboardCandidates: [],
   routes: [],
   routeSource: 'signalk',
   avnavAddress: '',
@@ -1360,7 +1383,7 @@ async function refreshQtVlm() {
       row.append(link)
       return row
     }))
-    if (fresh.some(({ kind }) => kind === 'ROUTE' || kind === 'PATHWAY')) await loadRoutes()
+    if (state.routeSource === 'signalk' && fresh.some(({ kind }) => kind === 'ROUTE' || kind === 'PATHWAY')) await loadRoutes()
     if (fresh.some(({ kind }) => kind === 'TRACK')) await refreshGpxLibrary()
     if (fresh.some(({ kind }) => kind === 'GRIB')) await refreshGribLibrary()
   } catch (error) {
@@ -1455,6 +1478,10 @@ function optionWithDetail(value, label, detail) {
 function renderRouteOptions(selectedId) {
   const select = elements['route-select']
   for (const option of [...select.options]) option.remove()
+  if (RouteTools.isGpxSource(state.routeSource)) {
+    select.querySelector('selectedcontent').replaceChildren()
+    return
+  }
   if (!state.routes.length) {
     select.append(new Option(t('No routes found'), ''))
     return
@@ -1468,8 +1495,73 @@ function renderRouteOptions(selectedId) {
 }
 
 function unpackRoutes(payload) {
-  const records = Array.isArray(payload) ? payload.map((item) => [item.id || item.key || '', item]) : Object.entries(payload || {})
+  const records = Array.isArray(payload) ? payload.map((item) => [item?.id || item?.key || '', item]) : Object.entries(payload || {})
   return records.map(([id, value]) => normalizeRoute(id, value)).filter(Boolean)
+}
+
+function renderFreeboardCandidates() {
+  const search = document.getElementById('freeboard-search').value.trim().toLocaleLowerCase()
+  const select = document.getElementById('freeboard-candidates')
+  const visible = state.freeboardCandidates.filter(({ name }) => name.toLocaleLowerCase().includes(search))
+  const options = visible.map((route) => {
+    const distance = route.points.slice(1).reduce((total, point, index) =>
+      total + greatCircleMeters(route.points[index], point), 0)
+    const length = new Intl.NumberFormat(LOCALES[state.language], { maximumFractionDigits: 1 }).format(distance / 1852)
+    const count = t('Points in route', { count: route.points.length })
+    const date = Date.parse(route.timestamp)
+    const details = [route.name, count, `${length} NM`]
+    if (Number.isFinite(date)) details.push(formatDateTime(new Date(date)))
+    return new Option(details.join(' · '), route.id)
+  })
+  select.replaceChildren(...options)
+  select.selectedIndex = -1
+  document.getElementById('adopt-freeboard-route').disabled = true
+  document.getElementById('freeboard-status').textContent = options.length ? '' : t('No matching routes')
+}
+
+async function openFreeboardRoutes() {
+  if (state.routeSource !== 'freeboard') return
+  const dialog = document.getElementById('freeboard-dialog')
+  const status = document.getElementById('freeboard-status')
+  const search = document.getElementById('freeboard-search')
+  search.value = ''
+  search.disabled = true
+  state.freeboardCandidates = []
+  renderFreeboardCandidates()
+  status.textContent = t('Loading routes …')
+  dialog.showModal()
+  const requestId = (state.freeboardPickerRequest || 0) + 1
+  state.freeboardPickerRequest = requestId
+  const isCurrent = () => dialog.open && requestId === state.freeboardPickerRequest
+  try {
+    const payload = await getJson(`${API_ROOT}/resources/routes`, { timeoutMs: 20000 })
+    if (!isCurrent()) return
+    state.freeboardCandidates = unpackRoutes(payload)
+      .filter((route) => RouteTools.canAdoptFreeboardRoute(route) && !state.freeboardIds.has(route.id))
+      .sort((a, b) => a.name.localeCompare(b.name, LOCALES[state.language]))
+    renderFreeboardCandidates()
+  } catch (error) {
+    if (isCurrent()) status.textContent = t('Route refresh failed', { error: error.message })
+  } finally {
+    if (isCurrent()) {
+      search.disabled = false
+      search.focus()
+    }
+  }
+}
+
+async function adoptFreeboardRoute() {
+  const id = document.getElementById('freeboard-candidates').value
+  if (state.routeSource !== 'freeboard' || !state.freeboardCandidates.some((route) => route.id === id)) return
+  const ids = new Set([...state.freeboardIds, id])
+  localStorage.setItem(`${SETTINGS_KEY}:freeboard-routes`, JSON.stringify([...ids]))
+  state.freeboardIds = ids
+  document.getElementById('freeboard-dialog').close()
+  await loadRoutes({ preferredId: id })
+  if (state.routeSource === 'freeboard' && state.selectedRoute?.id !== id && state.routes.some((route) => route.id === id)) {
+    elements['route-select'].value = id
+    await selectRoute(id)
+  }
 }
 
 function greatCircleMeters(a, b) {
@@ -2760,8 +2852,9 @@ function gpxFiles(source = state.routeSource) {
 }
 
 function updateGpxControls() {
-  const useGpx = ['gpx-win', 'gpx-pi'].includes(state.routeSource)
+  const useGpx = RouteTools.isGpxSource(state.routeSource)
   const usePi = state.routeSource === 'gpx-pi'
+  const useFreeboard = state.routeSource === 'freeboard'
   const files = gpxFiles()
   const routes = state.gpx?.routes || []
   const picker = elements['gpx-route']
@@ -2770,6 +2863,8 @@ function updateGpxControls() {
   picker.value = routes.find((route) => route.id === preferredId)?.id || routes[0]?.id || ''
   elements['route-source'].value = state.routeSource
   elements['gpx-route-picker'].hidden = !useGpx || routes.length < 2
+  elements['choose-gpx'].hidden = useFreeboard
+  document.getElementById('open-freeboard-routes').hidden = !useFreeboard
   elements['choose-gpx'].disabled = !useGpx || (usePi ? state.gpxBusy : state.gpxImporting)
   elements['choose-gpx'].textContent = usePi ? 'GPX (Pi)' : t('Choose GPX')
   elements['gpx-file'].disabled = state.routeSource !== 'gpx-win'
@@ -2799,7 +2894,7 @@ function updateGpxControls() {
   }))
   elements['route-select'].parentElement.classList.toggle('is-inactive', useGpx)
   elements['route-select'].disabled = useGpx || !state.routes.length
-  elements['delete-route-button'].disabled = useGpx || state.routeSource === 'avnav' || !state.routes.length
+  elements['delete-route-button'].disabled = state.routeSource !== 'signalk' || !state.routes.length
   elements['refresh-routes-button'].disabled = useGpx || state.loadingRoutes
   renderGpxLibrary()
 }
@@ -2844,7 +2939,7 @@ async function importGpxFiles(files) {
 }
 
 async function selectGpxFile(file) {
-  if (state.routeSource === 'signalk' || (file && Boolean(file.directory) !== (state.routeSource === 'gpx-pi'))) return false
+  if (!RouteTools.isGpxSource(state.routeSource) || (file && Boolean(file.directory) !== (state.routeSource === 'gpx-pi'))) return false
   const selectionKey = `${SETTINGS_KEY}:gpx-file:${state.routeSource}`
   const request = ++state.gpxRequest
   state.gpxKey = file?.key || ''
@@ -2967,7 +3062,7 @@ function deleteGpxFile(file) {
 }
 
 async function selectGpxRoute() {
-  if (state.routeSource === 'signalk') return
+  if (!RouteTools.isGpxSource(state.routeSource)) return
   const id = elements['gpx-route'].value
   const route = state.gpx?.routes.find((item) => item.id === id)
   if (!route) {
@@ -2975,7 +3070,7 @@ async function selectGpxRoute() {
     return
   }
   localStorage.setItem(`${SETTINGS_KEY}:gpx-route`, id)
-  await activateRoute(route)
+  await activateRoute({ ...route, origin: state.routeSource === 'gpx-pi' ? 'GPX (Pi)' : 'GPX (Win)' })
 }
 
 async function changeRouteSource(source) {
@@ -2983,13 +3078,16 @@ async function changeRouteSource(source) {
   state.routeSource = source
   state.gpxKey = localStorage.getItem(`${SETTINGS_KEY}:gpx-file:${source}`) || ''
   localStorage.setItem(`${SETTINGS_KEY}:route-source`, state.routeSource)
-  updateGpxControls()
   resetPositionForecast()
   state.routeListSequence = (state.routeListSequence || 0) + 1
   state.routeLoadPromise = null
   state.loadingRoutes = false
+  state.gpx = null
+  state.gpxError = null
   state.routes = []
-  for (const option of [...elements['route-select'].options]) option.remove()
+  elements['refresh-routes-button'].classList.remove('is-loading')
+  renderRouteOptions('')
+  updateGpxControls()
   clearSelectedRoute(t('No suitable routes'))
   if (source === 'avnav') {
     const settings = await getJson(`${PLUGIN_API}/avnav`)
@@ -2997,15 +3095,10 @@ async function changeRouteSource(source) {
     document.getElementById('avnav-address').value = settings.address
     if (settings.address) await loadRoutes()
     else document.getElementById('avnav-status').textContent = t('Enter AvNav address')
-  } else if (source !== 'signalk') {
+  } else if (RouteTools.isGpxSource(source)) {
     openGpxPicker()
     await selectGpxFile(preferredGpxFile())
-  }
-  else if (elements['route-select'].value) await selectRoute(elements['route-select'].value)
-  else {
-    clearSelectedRoute(t('No suitable routes'))
-    await loadRoutes()
-  }
+  } else await loadRoutes()
 }
 
 function openGpxPicker() {
@@ -3088,7 +3181,7 @@ function readSettings() {
       localStorage.setItem(`${SETTINGS_KEY}:gpx-file:${previousSource}`, previousKey)
     }
     localStorage.removeItem(`${SETTINGS_KEY}:gpx-file`)
-    state.routeSource = source === 'gpx' ? previousSource : ['gpx-win', 'gpx-pi', 'avnav'].includes(source) ? source : 'signalk'
+    state.routeSource = source === 'gpx' ? previousSource : ['gpx-win', 'gpx-pi', 'avnav', 'freeboard'].includes(source) ? source : 'signalk'
     state.gpxKey = localStorage.getItem(`${SETTINGS_KEY}:gpx-file:${state.routeSource}`) || ''
   } catch (error) {
     state.gpxError = t('GPX failed', { error: error.message })
@@ -3136,6 +3229,7 @@ function saveLocalSettings() {
 }
 
 async function loadRoutes(options = {}) {
+  if (RouteTools.isGpxSource(state.routeSource) || (state.routeSource === 'freeboard' && !state.freeboardIds.size)) return false
   if (state.routeLoadPromise) return state.routeLoadPromise
   const pending = loadRoutesOnce(options)
   state.routeLoadPromise = pending
@@ -3146,13 +3240,12 @@ async function loadRoutes(options = {}) {
   }
 }
 
-async function loadRoutesOnce({ quiet = false } = {}) {
-  if (['gpx-win', 'gpx-pi'].includes(state.routeSource)) return false
+async function loadRoutesOnce({ quiet = false, preferredId } = {}) {
   const source = state.routeSource
   const listSequence = state.routeListSequence || 0
   state.loadingRoutes = true
   const previousRoutes = state.routes
-  const previousSelectedId = elements['route-select'].value || localStorage.getItem(`${SETTINGS_KEY}:route`)
+  const previousSelectedId = preferredId || elements['route-select'].value || localStorage.getItem(`${SETTINGS_KEY}:route`)
   elements['refresh-routes-button'].disabled = true
   elements['refresh-routes-button'].classList.add('is-loading')
   let routeToSelect = null
@@ -3168,7 +3261,10 @@ async function loadRoutesOnce({ quiet = false } = {}) {
     }
     const payload = await getJson(url, { timeoutMs: 20000 })
     if (source !== state.routeSource || listSequence !== (state.routeListSequence || 0)) return false
-    const routes = source === 'avnav' ? payload.routes.map(({ name }) => ({ id: `avnav:${name}`, name: name.replace(/\.gpx$/i, ''), avnavFile: name, origin: 'AvNav' })) : unpackRoutes(payload)
+    const listedRoutes = source === 'avnav'
+      ? payload.routes.map(({ name }) => ({ id: `avnav:${name}`, name: name.replace(/\.gpx$/i, ''), avnavFile: name, origin: 'AvNav' }))
+      : unpackRoutes(payload)
+    const routes = RouteTools.routesForSource(listedRoutes, source, state.freeboardIds)
     fetchSucceeded = true
     const sortedRoutes = routes.sort((a, b) => a.name.localeCompare(b.name, LOCALES[state.language]))
     const oldById = new Map(previousRoutes.map((route) => [route.id, route]))
@@ -3176,25 +3272,22 @@ async function loadRoutesOnce({ quiet = false } = {}) {
     const removed = previousRoutes.filter((route) => !sortedRoutes.some((current) => current.id === route.id))
     const selectedChanged = sortedRoutes.some((route) => route.id === previousSelectedId && JSON.stringify(route) !== JSON.stringify(oldById.get(route.id)))
     state.routes = sortedRoutes
-    const usingSignalK = ['signalk', 'avnav'].includes(state.routeSource)
     const selected = state.routes.find((route) => route.id === previousSelectedId) || state.routes[0]
     renderRouteOptions(selected?.id || '')
     if (state.routes.length === 0) {
-      if (usingSignalK) {
-        clearSelectedRoute(t('No suitable routes'))
-        if (!quiet) resultStatus = t('No suitable routes')
-      }
+      clearSelectedRoute(t('No suitable routes'))
+      if (!quiet) resultStatus = t('No suitable routes')
     } else {
-      if (usingSignalK && (source === 'avnav' || selected.id !== state.selectedRoute?.id || selectedChanged)) {
+      if (source === 'avnav' || selected.id !== state.selectedRoute?.id || selectedChanged) {
         routeToSelect = { id: selected.id }
       }
-      if (usingSignalK && !quiet) {
+      if (!quiet) {
         const details = [
           added.length ? `${added.length} neue Route(n)` : '',
           removed.length ? `${removed.length} entfernte Route(n)` : ''
         ].filter(Boolean).join(', ')
       resultStatus = details ? `Routenliste aktualisiert: ${details} gefunden. Die aktuelle Auswahl bleibt erhalten.` : t('Routes updated')
-      } else if (usingSignalK && added.length) {
+      } else if (added.length) {
         resultStatus = t('New routes found', { count: added.length })
       }
     }
@@ -3219,7 +3312,7 @@ async function loadRoutesOnce({ quiet = false } = {}) {
 }
 
 async function selectRoute(id) {
-  if (!['signalk', 'avnav'].includes(state.routeSource)) return
+  if (RouteTools.isGpxSource(state.routeSource)) return
   let route = state.routes.find((item) => item.id === id)
   if (!route) return
   if (state.routeSource === 'avnav') {
@@ -3637,6 +3730,15 @@ function bindEvents() {
     picker.querySelector('summary').focus()
   })
   elements['open-help'].addEventListener('click', openHelp)
+  document.getElementById('open-freeboard-routes').addEventListener('click', openFreeboardRoutes)
+  document.getElementById('freeboard-search').addEventListener('input', renderFreeboardCandidates)
+  document.getElementById('freeboard-candidates').addEventListener('change', (event) => {
+    document.getElementById('adopt-freeboard-route').disabled = !event.target.value
+  })
+  document.getElementById('freeboard-form').addEventListener('submit', (event) => {
+    event.preventDefault()
+    adoptFreeboardRoute().catch((error) => setStatus(error.message))
+  })
   elements['choose-gpx'].addEventListener('click', openGpxPicker)
   elements['gpx-file'].addEventListener('change', (event) => importGpxFiles(Array.from(event.target.files)))
   elements['gpx-route'].addEventListener('change', () => selectGpxRoute().catch((error) => setStatus(error.message)))
@@ -3782,6 +3884,12 @@ function bindEvents() {
 
 installPositionTranslations()
 readSettings()
+try {
+  const ids = JSON.parse(localStorage.getItem(`${SETTINGS_KEY}:freeboard-routes`) || '[]')
+  if (Array.isArray(ids)) state.freeboardIds = new Set(ids.filter((id) => typeof id === 'string'))
+} catch {
+  state.freeboardIds = new Set()
+}
 state.localGribId = localStorage.getItem(`${SETTINGS_KEY}:local-grib`) || ''
 bindEvents()
 refreshGribLibrary().catch((error) => setStatus(error.message))

@@ -9,7 +9,8 @@ Download: <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releas
 <li><strong>OpenCPN</strong> (direct transfer): <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender for Windows (32-bit) and Raspberry Pi (ARM64)</a></li>
 <li><strong>qtVlm</strong> (Port configuration on page 3, 5555).</li>
 <li><strong>AvNav</strong> (Path/address configuration on page 3).</li>
-<li><strong>Signal K</strong>: General direct imports, for example Freeboard-SK and Binnacle.</li>
+<li>Signal K shows routes sent directly from OpenCPN and qtVlm.</li>
+<li>Choose <strong>Freeboard</strong> and click <strong>Add route</strong>. Find the route you want and confirm your choice. The selection is saved in this browser.</li>
 </ul>
 <h3>Signal K Preparation for direct OpenCPN imports</h3>
 <p>The Signal K plugin (LTC_WeatherRoute_Importer) can use local GPX files stored on Windows or a Raspberry Pi.
@@ -47,7 +48,7 @@ sudo apt-get install python3-gdal  # Met Office UKV (NetCDF)
 <p>Draw a route in OpenCPN. Right-click on a waypoint or the route itself to open the context menu, and—ideally—assign a name via the &quot;Properties&quot; option.
 Then, select &quot;Send to Signal K&quot; under the route options at the bottom.
 The GPX route will be transmitted to Signal K and stored at <code>/signalk/v2/api/resources/routes</code>.
-Other Signal K plugins (such as Freeboard-SK, Binnacle, etc.) also store their routes here; these can likewise be used with the <code>LTC_WeatherRoute_Importer</code>.</p>
+</p>
 <h3>Direct export from qtVlm</h3>
 <p>On page 3, enable the <strong>qtVlm receiver</strong>. In qtVlm open <strong>Data Exchanger → Send</strong>, choose the data type and item, and select <strong>Send</strong>. The Raspberry Pi discovers the sender automatically. Page 3 shows imported items and any errors.</p>
 <p>Both devices need to be on the same local network, such as the boat Pi hotspot. The firewall needs to allow discovery on UDP port 5555 and connections from the Pi to qtVlm on TCP port 5555.</p>

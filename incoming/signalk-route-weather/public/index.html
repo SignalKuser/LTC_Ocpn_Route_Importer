@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#073b4c">
-    <title>LTC_WeatherRoute_Importer v.1.1.52 · Signal K</title>
+    <title>LTC_WeatherRoute_Importer v.1.1.53 · Signal K</title>
     <link rel="icon" href="assets/icons/route-sender-toolbar.png" type="image/png">
-    <link rel="stylesheet" href="app.css?v=1.1.52">
-    <script src="route-tools.js?v=1.1.52" defer></script>
-    <script src="position-view.js?v=1.1.52" defer></script>
-    <script src="app.js?v=1.1.52" defer></script>
+    <link rel="stylesheet" href="app.css?v=1.1.53">
+    <script src="route-tools.js?v=1.1.53" defer></script>
+    <script src="position-view.js?v=1.1.53" defer></script>
+    <script src="app.js?v=1.1.53" defer></script>
   </head>
   <body>
     <header class="masthead">
@@ -30,7 +30,7 @@
             </div>
           </div>
         </div>
-        <span class="version-tag" id="app-version">v1.1.52</span>
+        <span class="version-tag" id="app-version">v1.1.53</span>
       </div>
     </header>
 
@@ -63,8 +63,9 @@
           </div>
           <div class="gpx-controls">
             <label for="route-source" class="route-source" data-i18n="Route source">Routenquelle</label>
-            <select id="route-source"><option value="signalk">Signal K</option><option value="avnav">AvNav</option><option value="gpx-win">GPX (Win)</option><option value="gpx-pi">GPX (Pi)</option></select>
+            <select id="route-source"><option value="signalk">Signal K</option><option value="avnav">AvNav</option><option value="freeboard">Freeboard</option><option value="gpx-win">GPX (Win)</option><option value="gpx-pi">GPX (Pi)</option></select>
             <button id="choose-gpx" type="button" class="small-button" data-i18n="Choose GPX">GPX-Datei wählen</button>
+            <button id="open-freeboard-routes" type="button" class="small-button" data-i18n="Adopt route" hidden>Route übernehmen</button>
             <input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" multiple hidden>
             <div id="gpx-files" class="gpx-files" role="group" data-i18n-aria-label="GPX files" aria-label="GPX-Dateien"></div>
             <span id="gpx-status" role="status"></span>
@@ -328,6 +329,20 @@
         <button type="button" class="small-button" data-page-action="next" aria-label="Nächste Seite" data-i18n="Page next">Weiter →</button>
       </nav>
     </main>
+    <dialog id="freeboard-dialog" aria-labelledby="freeboard-title">
+      <header class="help-header">
+        <h2 id="freeboard-title" data-i18n="Adopt route">Route übernehmen</h2>
+        <form method="dialog"><button class="small-button" data-i18n="Close help">Schließen</button></form>
+      </header>
+      <form id="freeboard-form">
+        <label for="freeboard-search" data-i18n="Find Signal K route">Signal-K-Route suchen</label>
+        <input id="freeboard-search" type="search" autocomplete="off" autofocus>
+        <label for="freeboard-candidates" data-i18n="Available routes">Verfügbare Routen</label>
+        <select id="freeboard-candidates" size="7"></select>
+        <span id="freeboard-status" role="status"></span>
+        <button id="adopt-freeboard-route" type="submit" class="small-button" data-i18n="Adopt route" disabled>Route übernehmen</button>
+      </form>
+    </dialog>
     <dialog id="gpx-pi-dialog" aria-labelledby="gpx-library-title">
       <header class="help-header">
         <h2 id="gpx-library-title">GPX (Pi)</h2>

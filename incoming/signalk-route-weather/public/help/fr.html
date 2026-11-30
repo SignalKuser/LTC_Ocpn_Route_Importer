@@ -10,7 +10,8 @@
 <li><strong>OpenCPN</strong> (envoi direct) : <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">Route Sender pour Windows (32 bits) et Raspberry Pi (ARM64)</a></li>
 <li><strong>qtVlm</strong> (Configuration du port en page 3, 5555).</li>
 <li><strong>AvNav</strong> (Configuration du chemin/de l’adresse en page 3).</li>
-<li><strong>Signal K</strong>: Imports directs généraux, par exemple Freeboard-SK et Binnacle.</li>
+<li>Signal K affiche les routes importées directement depuis OpenCPN et qtVlm.</li>
+<li>Choisissez <strong>Freeboard</strong> puis cliquez sur <strong>Ajouter une route</strong>. Recherchez la route souhaitée et confirmez votre choix. La sélection est enregistrée dans ce navigateur.</li>
 </ul>
   </section>
   <section>
@@ -59,7 +60,7 @@ sudo apt-get install libeccodes-tools</code></pre>
     <p>Tracer une route dans OpenCPN. Faire un clic droit sur un point de route et, de préférence, donner un nom à la route dans le menu contextuel « Route / Propriétés ».</p>
     <p>Sélectionner ensuite « Envoyer à Signal K » sous « Route ».</p>
     <p>La route GPX est alors envoyée à Signal K et disponible à l’adresse /signalk/v2/api/resources/routes.</p>
-    <p>D’autres modules Signal K, comme Freeboard-SK et Binnacle, y enregistrent aussi leurs routes. Ces routes peuvent également être utilisées avec LTC_WeatherRoute_Importer.</p>
+    <p></p>
   </section>
   <h3>Export direct depuis qtVlm</h3>
 <p>Sur la page 3, activer la <strong>réception qtVlm</strong>. Dans qtVlm, ouvrir <strong>Échangeur de données → Envoyer</strong>, choisir le type et l’élément à transférer, puis cliquer sur <strong>Envoyer</strong>. Le Raspberry Pi détecte automatiquement l’émetteur. La page 3 affiche les éléments importés et les erreurs éventuelles.</p>
