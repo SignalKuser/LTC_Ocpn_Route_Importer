@@ -1,4 +1,4 @@
-# LTC_WeatherRoute_Importer v.1.1.53
+# LTC_WeatherRoute_Importer
 
 The Route dropdown shows transfer dates and times when available. For weather runs that use raster files, the Saved Weather Run dropdown shows the size of the raster data used. The details show the filenames and whether new data was transferred. Page 3 shows the download time or, for older files, the file date.
 
