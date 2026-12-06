@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#073b4c">
-    <title>LTC_WeatherRoute_Importer v.1.1.53 · Signal K</title>
+    <title>LTC_WeatherRoute_Importer v.1.1.57 · Signal K</title>
     <link rel="icon" href="assets/icons/route-sender-toolbar.png" type="image/png">
-    <link rel="stylesheet" href="app.css?v=1.1.53">
-    <script src="route-tools.js?v=1.1.53" defer></script>
-    <script src="position-view.js?v=1.1.53" defer></script>
-    <script src="app.js?v=1.1.53" defer></script>
+    <link rel="stylesheet" href="app.css?v=1.1.57">
+    <script src="route-tools.js?v=1.1.57" defer></script>
+    <script src="position-view.js?v=1.1.57" defer></script>
+    <script src="app.js?v=1.1.57" defer></script>
   </head>
   <body>
     <header class="masthead">
@@ -30,7 +30,7 @@
             </div>
           </div>
         </div>
-        <span class="version-tag" id="app-version">v1.1.53</span>
+        <span class="version-tag" id="app-version">v1.1.57</span>
       </div>
     </header>
 
@@ -287,6 +287,22 @@
           <p data-i18n="Provider page intro">Offizielle Anbieter-Seiten, Zugangsvoraussetzungen und gespeicherte Schlüssel.</p>
         </div>
         <p id="provider-status-message" class="provider-status-message" aria-live="polite"></p>
+        <section class="raster-storage provider-check" aria-labelledby="provider-check-title">
+          <h2 id="provider-check-title" data-i18n="Provider check">Anbieter prüfen</h2>
+          <p data-i18n="Provider check help">Der Test verwendet den ersten Wegpunkt der gewählten Route. Rasteranbieter werden mit einer kleinen Stichprobe geprüft.</p>
+          <div class="provider-check-layout">
+            <form id="provider-check-form">
+              <fieldset id="provider-check-options">
+                <legend data-i18n="Providers to check">Zu prüfende Anbieter</legend>
+              </fieldset>
+              <button type="submit" class="small-button" id="run-provider-check" disabled data-i18n="Check selected providers">Ausgewählte Anbieter testen</button>
+            </form>
+            <div class="provider-check-report" role="region" aria-label="Prüfergebnisse" data-i18n-aria-label="Provider check results" tabindex="0">
+              <p id="provider-check-status" role="status"></p>
+              <ul id="provider-check-results"></ul>
+            </div>
+          </div>
+        </section>
         <div id="provider-cards" class="provider-cards"></div>
         <section class="raster-storage" aria-labelledby="raster-storage-title">
           <div class="raster-storage-header">

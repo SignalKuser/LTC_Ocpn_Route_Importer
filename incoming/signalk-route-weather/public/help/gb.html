@@ -1,6 +1,7 @@
 <article lang="en-GB">
 <p>Multi-language (DE, NL, GB, FR)
 Download: <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases">https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases</a></p>
+<h3>Check weather providers on page 3</h3><p>Select the providers and choose “Check selected providers”. The test uses the first waypoint of the selected route. It checks the download endpoint and verifies that wind data can be decoded. Raster samples are fetched even when the cache is empty and are limited to 8 MiB per provider.</p>
 <h3>Requirements</h3>
 <p>Signal K ARM64</p>
 <p>For GRIB or NetCDF evaluation, read “Additional Installations”.</p>
@@ -30,9 +31,9 @@ The plugin itself can be accessed via the Webapps section.</p>
 Therefore, if the Raspberry Pi has internet access, run the following commands in the terminal:</p>
 <pre><code class="language-bash">sudo apt-get update
 sudo apt-get install libeccodes-tools
-sudo apt-get install bzip2  # DWD
 sudo apt-get install python3-gdal  # Met Office UKV (NetCDF)
 </code></pre>
+<p>DWD ICON-EU uses the native DWD triangular grid. The <code>libeccodes-tools</code> package also includes the required <code>grib_dump</code> tool.</p>
 <h3>Expected Signal K plugins</h3>
 <p>To use SMHI forecasts in Signal K, install and enable the “SMHI Weather Provider” plugin.</p>
 <h3>OpenCPN configuration</h3>

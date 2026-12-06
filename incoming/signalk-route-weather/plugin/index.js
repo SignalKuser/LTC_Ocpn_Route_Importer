@@ -5,10 +5,11 @@ const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const openApi = require('../openApi.json')
 const { createCurrentPredictor } = require('./current-predictor')
-const { fetchFmiForecast, requireResponse, readDownload } = require('./grib-forecast')
-const { fetchEcmwfForecast } = require('./ecmwf-grib')
-const { fetchRegionalForecast } = require('./regional-grib')
-const { fetchUkvRaster } = require('./ukv-netcdf')
+const { fmiGrid, fetchFmiForecast, requireResponse, readDownload, readForecast } = require('./grib-forecast')
+const { fetchEcmwfForecast, sampleEcmwfForecast } = require('./ecmwf-grib')
+const { fetchRegionalForecast, sampleRegionalRaster } = require('./regional-grib')
+const { fetchUkvRaster, sampleUkvForecast } = require('./ukv-netcdf')
+const { checkRasterSample } = require('./raster-sample')
 const { createGribLibrary, MAX_GRIB_BYTES } = require('./local-grib')
 const { createReceiver } = require('./qtvlm')
 const { storeQtVlm } = require('./qtvlm-storage')
@@ -353,7 +354,7 @@ module.exports = function routeWeatherPlugin(app) {
       throw error
     }
     if (provider === 'met-no' && !settings.metNoContact) {
-      const error = new Error('MET Norway requires contact information in the User-Agent; configure it on page 2')
+      const error = new Error('MET Norway requires contact information in the User-Agent; configure it on page 3')
       error.statusCode = 409
       throw error
     }
@@ -957,6 +958,36 @@ module.exports = function routeWeatherPlugin(app) {
             throw error
           }
           res.status(200).json(currentPredictor.predict({ latitude, longitude }, time))
+        } catch (error) {
+          sendError(res, error)
+        }
+      })
+
+      router.access('readonly').get('/forecasts/raster-check', async (req, res) => {
+        try {
+          const provider = String(req.query.provider || '')
+          const lat = Number(req.query.lat)
+          const lon = Number(req.query.lon)
+          if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) {
+            return res.status(400).json({ error: 'Invalid forecast coordinates' })
+          }
+          if (!DIRECT_PROVIDERS.some(({ id, raster, extraction }) => id === provider && raster && extraction !== 'point')) {
+            return res.status(400).json({ error: 'Unknown raster provider' })
+          }
+          const result = await checkRasterSample(async (sample) => {
+            if (provider === 'ukmo-ukv-netcdf') return sampleUkvForecast(lat, lon, sample)
+            if (provider === 'ecmwf-grib' || provider === 'ecmwf-01-grib') {
+              return sampleEcmwfForecast(lat, lon, provider === 'ecmwf-01-grib' ? '0p1' : '0p25', sample)
+            }
+            if (provider === 'fmi-grib') {
+              const { url, name } = fmiGrid(lat, lon)
+              url.searchParams.set('timesteps', '1')
+              const file = await sample.save(name, await sample.read(url, 'FMI HARMONIE'))
+              return readForecast(file, lat, lon, 'FMI HARMONIE')
+            }
+            return sampleRegionalRaster(provider, lat, lon, settings.providerKeys[provider], sample)
+          })
+          res.status(200).json(result)
         } catch (error) {
           sendError(res, error)
         }

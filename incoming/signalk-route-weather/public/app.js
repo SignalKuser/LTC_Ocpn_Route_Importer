@@ -63,7 +63,7 @@ const PROVIDER_CATALOG = [
   { id: 'smhi', name: 'SMHI Signal K Provider', url: 'https://github.com/fymmot/signalk-smhi-weather-provider', noteKey: 'note-smhi' },
   { id: 'open-meteo', name: 'Open-Meteo', url: 'https://open-meteo.com/en/about', noteKey: 'note-open-meteo' },
   { id: 'met-no', name: 'MET Norway (met.no)', url: 'https://api.met.no/doc/TermsOfService', noteKey: 'note-met-no' },
-  { id: 'dwd-grib', name: 'DWD ICON-EU (GRIB)', url: 'https://opendata.dwd.de/weather/nwp/icon-eu/grib/', noteKey: 'note-dwd' },
+  { id: 'dwd-grib', name: 'DWD ICON-EU (GRIB)', url: 'https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/', noteKey: 'note-dwd' },
   { id: 'dwd-icon-d2', name: 'DWD ICON-D2 (API)', url: 'https://open-meteo.com/en/docs/dwd-api', noteKey: 'note-open-meteo' },
   { id: 'dwd-icon-global', name: 'DWD ICON Global (API)', url: 'https://open-meteo.com/en/docs/dwd-api', noteKey: 'note-open-meteo' },
   { id: 'knmi-grib', name: 'KNMI HARM (GRIB)', url: 'https://developer.dataplatform.knmi.nl/open-data-api', noteKey: 'note-knmi', key: true },
@@ -468,6 +468,23 @@ Object.assign(translations.gb, {
   'Onboard wind limit': 'Onboard wind drops out at {distance} nm or {duration}',
 })
 
+const providerCheckTranslations = {
+  de: ['Anbieter prüfen', 'Der Test verwendet den ersten Wegpunkt der gewählten Route. Rasteranbieter werden mit einer kleinen Stichprobe bis 8 MiB geprüft.', 'Zu prüfende Anbieter', 'Ausgewählte Anbieter testen', 'Noch kein Test ausgeführt.', 'Zuerst auf Seite 1 eine Route auswählen.', 'Wegpunkt {point} · {count} von {total} geprüft', 'Wird geprüft …', '{count} gültige Wind-Zeitstufen · {time} · {wind}', 'Keine gültige Zeitstufe mit Windgeschwindigkeit und Windrichtung gefunden.', 'Rasterpfad antwortet', 'Kein Raster empfangen', 'Rasterprobe überschreitet die Grenze von 8 MiB.', 'SMHI ist in Signal K nicht registriert.', 'Zuerst eine eigene GRIB-Datei laden.', 'Fehler', 'OK', 'Prüfergebnisse'],
+  nl: ['Aanbieders controleren', 'De test gebruikt het eerste waypoint van de gekozen route. Rasteraanbieders worden met een steekproef van maximaal 8 MiB gecontroleerd.', 'Te controleren aanbieders', 'Geselecteerde aanbieders testen', 'Nog geen test uitgevoerd.', 'Selecteer eerst een route op pagina 1.', 'Waypoint {point} · {count} van {total} gecontroleerd', 'Wordt gecontroleerd …', '{count} geldige windtijdstappen · {time} · {wind}', 'Geen geldige tijdstap met windsnelheid en windrichting gevonden.', 'Rasterbron antwoordt', 'Geen raster ontvangen', 'Rastersteekproef overschrijdt de limiet van 8 MiB.', 'SMHI is niet geregistreerd in Signal K.', 'Laad eerst een eigen GRIB-bestand.', 'Fout', 'OK', 'Testresultaten'],
+  fr: ['Vérifier les fournisseurs', 'Le test utilise le premier point de la route sélectionnée. Les fournisseurs de données maillées sont contrôlés avec un échantillon de 8 Mio au maximum.', 'Fournisseurs à vérifier', 'Tester les fournisseurs sélectionnés', 'Aucun test effectué.', 'Sélectionnez d’abord une route sur la page 1.', 'Point {point} · {count} sur {total} vérifiés', 'Vérification en cours …', '{count} échéance(s) de vent valide(s) · {time} · {wind}', 'Aucune échéance valide avec vitesse et direction du vent.', 'La source de données répond', 'Aucun échantillon reçu', 'L’échantillon dépasse la limite de 8 Mio.', 'SMHI n’est pas enregistré dans Signal K.', 'Chargez d’abord un fichier GRIB.', 'Erreur', 'OK', 'Résultats du test'],
+  gb: ['Check providers', 'The test uses the first waypoint of the selected route. Raster providers are checked with a sample of up to 8 MiB.', 'Providers to check', 'Check selected providers', 'No tests run yet.', 'Select a route on page 1 first.', 'Waypoint {point} · {count} of {total} checked', 'Checking …', '{count} valid wind time steps · {time} · {wind}', 'No valid time step with wind speed and direction.', 'Raster endpoint responded', 'No raster sample received', 'The raster sample exceeds the 8 MiB limit.', 'SMHI is not registered in Signal K.', 'Load a local GRIB file first.', 'Failed', 'OK', 'Provider check results']
+}
+const providerCheckKeys = [
+  'Provider check', 'Provider check help', 'Providers to check', 'Check selected providers',
+  'No provider checks yet', 'Select a route for provider checks', 'Provider check progress',
+  'Checking provider', 'Provider valid wind', 'Provider invalid wind', 'Raster response received',
+  'Raster response missing', 'Raster sample exceeds the test limit', 'SMHI not registered',
+  'Select a GRIB for provider checks', 'Provider check failed', 'Provider check passed', 'Provider check results'
+]
+for (const [language, labels] of Object.entries(providerCheckTranslations)) {
+  Object.assign(translations[language], Object.fromEntries(providerCheckKeys.map((key, index) => [key, labels[index]])))
+}
+
 const elements = Object.fromEntries([
   'connection-status', 'app-version', 'language-select', 'route-select', 'refresh-routes-button', 'delete-route-button', 'weather-provider-select', 'hide-raster-providers', 'snapshot-select', 'delete-snapshot-button', 'snapshot-page', 'snapshot-meta', 'speed-input', 'refresh-button',
   'route-title', 'waypoint-count', 'route-total-distance', 'route-distance-endpoints', 'route-distance', 'route-duration', 'route-average-speed', 'top-route-duration', 'top-route-average-speed', 'forecast-updated', 'forecast-rows',
@@ -506,6 +523,7 @@ Object.assign(translations.fr, {
 })
 
 const state = {
+  providerCheck: { running: false, point: '', total: 0, results: [], statusKey: 'No provider checks yet' },
   freeboardIds: new Set(),
   freeboardCandidates: [],
   routes: [],
@@ -624,6 +642,7 @@ function applyTranslations() {
   if (state.weatherProgress) document.getElementById('weather-progress-text').textContent = state.weatherProgress()
   showDownloadSize(state.downloadBytes)
   renderPositionForecast()
+  renderProviderCheckResults()
 }
 
 const extraTranslations = {
@@ -822,6 +841,131 @@ function setPage(page) {
     const active = Number(button.dataset.pageTarget) === pageNumber
     button.setAttribute('aria-current', active ? 'page' : 'false')
     button.classList.toggle('is-current', active)
+  }
+}
+
+function providerCheckList() {
+  return [...PROVIDER_CATALOG, { id: LOCAL_GRIB, name: t('Own GRIB file') }]
+}
+
+function initProviderCheck() {
+  const options = document.getElementById('provider-check-options')
+  const button = document.getElementById('run-provider-check')
+  for (const { id, name } of providerCheckList()) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.value = id
+    const text = document.createElement('span')
+    text.textContent = name
+    if (id === LOCAL_GRIB) text.dataset.i18n = 'Own GRIB file'
+    label.append(input, text)
+    options.append(label)
+  }
+  options.addEventListener('change', () => { button.disabled = !options.querySelector('input:checked') })
+  document.getElementById('provider-check-form').addEventListener('submit', runProviderChecks)
+  renderProviderCheckResults()
+}
+
+function renderProviderCheckResults() {
+  const { point, total, results, statusKey } = state.providerCheck
+  const count = results.filter(({ status }) => status !== 'pending').length
+  document.getElementById('provider-check-status').textContent = t(statusKey, { point, count, total })
+  document.getElementById('provider-check-results').replaceChildren(...results.map((result) => {
+    const row = document.createElement('li')
+    row.dataset.status = result.status
+    const title = document.createElement('strong')
+    const status = result.status === 'passed' ? 'Provider check passed'
+      : result.status === 'failed' ? 'Provider check failed' : 'Checking provider'
+    title.textContent = `${result.id === LOCAL_GRIB ? t('Own GRIB file') : result.name} · ${t(status)}`
+    row.append(title)
+    if (result.reached !== undefined) {
+      const transfer = document.createElement('span')
+      transfer.textContent = t(result.reached ? 'Raster response received' : 'Raster response missing') +
+        (result.bytes > 0 ? ` · ${formatBytes(result.bytes)}` : '')
+      row.append(transfer)
+    }
+    if (result.endpoint) {
+      const endpoint = document.createElement('span')
+      endpoint.textContent = result.endpoint
+      row.append(endpoint)
+    }
+    if (result.message) {
+      const detail = document.createElement('span')
+      const http = result.statusCode ? `HTTP ${result.statusCode} · ` : ''
+      detail.textContent = http + t(result.message, {
+        count: result.count,
+        time: formatDateTime(result.time),
+        wind: result.wind != null ? `${new Intl.NumberFormat(LOCALES[state.language], { maximumFractionDigits: 1 }).format(result.wind)} kn / ${Math.round(result.direction) % 360}°` : ''
+      })
+      row.append(detail)
+    }
+    return row
+  }))
+}
+
+async function checkProviderPoint(id, point, gribId) {
+  const provider = id === 'smhi' ? state.weatherProviders.find((item) => !item.kind) : state.weatherProviders.find((item) => item.id === id)
+  if (!provider) return { error: id === 'smhi' ? 'SMHI not registered' : 'Providers unavailable' }
+  if (id === LOCAL_GRIB && !gribId) return { error: 'Select a GRIB for provider checks' }
+  if (provider.raster && provider.extraction !== 'point') {
+    const params = new URLSearchParams({ provider: id, lat: point.latitude.toFixed(5), lon: point.longitude.toFixed(5) })
+    return getJson(`${PLUGIN_API}/forecasts/raster-check?${params}`, { timeoutMs: 180000 })
+  }
+  return loadForecastForPoint(point, provider.id, undefined, { atmosphere: [], marine: [] }, undefined, false, gribId)
+}
+
+function providerCheckResult(entry) {
+  if (entry?.error) return { status: 'failed', message: entry.error, statusCode: entry.statusCode }
+  const valid = []
+  for (const record of entry?.records || []) {
+    const time = forecastTime(record)
+    const wind = windSpeedKnots(record)
+    const direction = windFromDegrees(record)
+    if (time !== null && wind !== null && wind >= 0 && direction !== null && direction >= 0 && direction <= 360) {
+      valid.push({ time, wind, direction })
+    }
+  }
+  if (!valid.length) return { status: 'failed', message: 'Provider invalid wind' }
+  return { status: 'passed', message: 'Provider valid wind', count: valid.length, ...valid[0] }
+}
+
+async function runProviderChecks(event) {
+  event.preventDefault()
+  const report = state.providerCheck
+  const options = document.getElementById('provider-check-options')
+  const ids = new Set([...options.querySelectorAll('input:checked')].map((input) => input.value))
+  if (report.running || !ids.size) return
+  const route = state.selectedRoute
+  const point = route?.points[0]
+  if (!point) {
+    report.statusKey = 'Select a route for provider checks'
+    report.results = []
+    renderProviderCheckResults()
+    return
+  }
+  const button = document.getElementById('run-provider-check')
+  const gribId = state.localGribId
+  report.running = options.disabled = button.disabled = true
+  report.point = `${route.name} / ${point.name} (${point.latitude.toFixed(4)}, ${point.longitude.toFixed(4)})`
+  report.statusKey = 'Provider check progress'
+  report.total = ids.size
+  report.results = []
+  try {
+    for (const provider of providerCheckList().filter(({ id }) => ids.has(id))) {
+      const result = { ...provider, status: 'pending' }
+      report.results.push(result)
+      renderProviderCheckResults()
+      try {
+        const entry = await checkProviderPoint(provider.id, point, gribId)
+        Object.assign(result, providerCheckResult(entry), { reached: entry?.reached, bytes: entry?.bytes, endpoint: entry?.endpoint })
+      } catch (error) {
+        Object.assign(result, { status: 'failed', message: error.message, statusCode: error.statusCode })
+      }
+      renderProviderCheckResults()
+    }
+  } finally {
+    report.running = options.disabled = button.disabled = false
   }
 }
 
@@ -3420,8 +3564,10 @@ async function refreshPage() {
     renderExtraPickers()
     await renderTable()
     if (requestId !== state.weatherRequestId) return
+    const allMissing = result.missing.length === route.points.length
+    if (allMissing && state.downloadBytes === 0) showDownloadSize(null)
     const points = result.missing.map((point) => point.name).join(', ')
-    const firstError = result.missing.length === route.points.length
+    const firstError = allMissing
       ? result.missing.map((point) => cachedForecast(point, provider)?.error).find(Boolean)
       : null
     const message = () => {
@@ -3892,6 +4038,7 @@ try {
 }
 state.localGribId = localStorage.getItem(`${SETTINGS_KEY}:local-grib`) || ''
 bindEvents()
+initProviderCheck()
 refreshGribLibrary().catch((error) => setStatus(error.message))
 refreshQtVlm()
 setInterval(refreshQtVlm, 4000)

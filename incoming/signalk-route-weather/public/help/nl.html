@@ -2,7 +2,8 @@
   <p>Meertalig DE, NL, GB, FR</p>
     <p>Download <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">https://github.com/SignalKuser?tab=repositories</a></p>
   <section>
-    <h3>Vereisten</h3>
+    <h3>Weeraanbieders controleren op pagina 3</h3><p>Vink de aanbieders aan en kies ‘Geselecteerde aanbieders testen’. De test gebruikt het eerste waypoint van de gekozen route. De test controleert de gegevensbron en toont of de windgegevens kunnen worden gelezen. Ook bij een lege cache wordt per rasteraanbieder een steekproef van maximaal 8 MiB opgehaald.</p>
+<h3>Vereisten</h3>
 <p>Signal K ARM64</p>
 <p>Lees voor GRIB- of NetCDF-verwerking “Aanvullende installaties”.</p>
 <h3>Directe import</h3>
@@ -34,8 +35,7 @@
     <p>Rasterproviders: De Pi heeft ‘grib_get’ nodig om GRIB-bestanden te lezen. Voer bij een internetverbinding de volgende commando’s uit in de terminal van de Pi:</p>
     <pre><code>sudo apt-get update
 sudo apt-get install libeccodes-tools</code></pre>
-    <p>En voor DWD:</p>
-    <pre><code>sudo apt-get install bzip2</code></pre>
+    <p>DWD ICON-EU gebruikt het oorspronkelijke driehoekige DWD-raster. Het pakket <code>libeccodes-tools</code> bevat ook het benodigde programma <code>grib_dump</code>.</p>
     <p>Voor Met Office UKV (NetCDF) op de Pi is python3-gdal nodig.</p>
     <pre><code>sudo apt-get install python3-gdal</code></pre>
   </section>

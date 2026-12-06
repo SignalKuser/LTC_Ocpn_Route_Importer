@@ -121,18 +121,22 @@ async function readForecast(filename, latitude, longitude, source, onFile) {
   return records
 }
 
-async function fetchFmiForecast(directory, latitude, longitude, onBytes, onFile) {
-  await requireGribTool()
+function fmiGrid(latitude, longitude) {
   const south = Math.floor(latitude * 4) / 4
   const west = Math.floor(longitude * 4) / 4
-  const name = `fmi-${south}-${west}.grib2`
-  const key = path.join(directory, name)
   const url = new URL('https://opendata.fmi.fi/download')
   url.search = new URLSearchParams({
     producer: 'harmonie_scandinavia_surface', param: 'Temperature,WindUMS,WindVMS',
     bbox: [west - 0.03, south - 0.03, west + 0.28, south + 0.28].join(','),
     format: 'grib2', projection: 'EPSG:4326', timestep: '60', levels: '0'
   })
+  return { url, name: `fmi-${south}-${west}.grib2` }
+}
+
+async function fetchFmiForecast(directory, latitude, longitude, onBytes, onFile) {
+  await requireGribTool()
+  const { url, name } = fmiGrid(latitude, longitude)
+  const key = path.join(directory, name)
   if (!downloads.has(key)) {
     downloads.set(key, downloadGrid(directory, name, url, onBytes).finally(() => downloads.delete(key)))
   }
@@ -140,4 +144,4 @@ async function fetchFmiForecast(directory, latitude, longitude, onBytes, onFile)
   return readForecast(filename, latitude, longitude, 'FMI HARMONIE', onFile)
 }
 
-module.exports = { fetchFmiForecast, requireResponse, requireGribTool, readForecast, readDownload, readGrid, parseForecasts }
+module.exports = { fmiGrid, fetchFmiForecast, requireResponse, requireGribTool, readForecast, readDownload, readGrid, parseForecasts }

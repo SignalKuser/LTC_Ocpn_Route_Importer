@@ -2,7 +2,8 @@
   <p>Multilingue DE, NL, GB, FR</p>
     <p>Téléchargement <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases" target="_blank" rel="noopener noreferrer">https://github.com/SignalKuser?tab=repositories</a></p>
   <section>
-    <h3>Prérequis</h3>
+    <h3>Vérifier les fournisseurs météo sur la page 3</h3><p>Cochez les fournisseurs puis choisissez « Tester les fournisseurs sélectionnés ». Le test utilise le premier point de la route sélectionnée. Il vérifie l’accès aux données et indique si les valeurs de vent sont lisibles. Un échantillon de 8 Mio au maximum est demandé par fournisseur de données maillées, même si le cache est vide.</p>
+<h3>Prérequis</h3>
 <p>Signal K ARM64</p>
 <p>Pour traiter les fichiers GRIB ou NetCDF, lire « Installations supplémentaires ».</p>
 <h3>Import direct</h3>
@@ -34,8 +35,7 @@
     <p>Pour les fournisseurs de données maillées, le Pi a besoin de « grib_get » pour lire les fichiers GRIB. Avec une connexion à Internet, exécuter ces commandes dans le terminal du Pi.</p>
     <pre><code>sudo apt-get update
 sudo apt-get install libeccodes-tools</code></pre>
-    <p>Pour DWD, exécuter également la commande suivante.</p>
-    <pre><code>sudo apt-get install bzip2</code></pre>
+    <p>DWD ICON-EU utilise la grille triangulaire native du DWD. Le paquet <code>libeccodes-tools</code> fournit également l’outil <code>grib_dump</code> nécessaire.</p>
     <p>Met Office UKV (NetCDF) requiert python3-gdal sur le Pi.</p>
     <pre><code>sudo apt-get install python3-gdal</code></pre>
   </section>

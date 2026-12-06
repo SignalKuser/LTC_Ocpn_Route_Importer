@@ -24,21 +24,24 @@ function archiveStamp(time) {
   return time.toISOString().slice(0, 13).replaceAll('-', '') + '00Z'
 }
 
+function ukvSampleFile(cycle, step, field) {
+  const valid = archiveStamp(new Date(cycle.getTime() + step * hour))
+  const basename = `${valid}-PT${String(step).padStart(4, '0')}H00M-${field}.nc`
+  return { name: `ukv-${basename}`, url: `${root}uk-deterministic-2km/${archiveStamp(cycle)}/${basename}` }
+}
+
 async function fetchRun(directory, cycle, firstStep, onBytes) {
   await fs.mkdir(directory, { recursive: true })
-  const stamp = archiveStamp(cycle)
   const signal = AbortSignal.timeout(170000)
   for (let step = firstStep; step <= firstStep + 48; step += 3) {
-    const valid = archiveStamp(new Date(cycle.getTime() + step * hour))
-    const prefix = `${valid}-PT${String(step).padStart(4, '0')}H00M-`
     const results = await Promise.allSettled(fields.map(async (field) => {
-      const basename = `${prefix}${field}.nc`
-      const target = path.join(directory, `ukv-${basename}`)
+      const { name, url } = ukvSampleFile(cycle, step, field)
+      const target = path.join(directory, name)
       if ((await fs.stat(target).catch((error) => {
         if (error.code !== 'ENOENT') throw error
         return null
       }))?.size > 0) return
-      const response = await fetch(`${root}uk-deterministic-2km/${stamp}/${basename}`, { signal })
+      const response = await fetch(url, { signal })
       if (response.status === 404) {
         await response.body?.cancel()
         return
@@ -87,4 +90,15 @@ async function fetchUkvRaster(directory, latitude, longitude, onBytes, localOnly
   return records
 }
 
-module.exports = { fetchUkvRaster }
+async function sampleUkvForecast(latitude, longitude, { directory, read, save }) {
+  const now = Date.now()
+  const cycle = runTime(now)
+  const step = Math.max(0, Math.ceil((now - cycle.getTime()) / (3 * hour)) * 3)
+  for (const field of fields.slice(0, 2)) {
+    const { name, url } = ukvSampleFile(cycle, step, field)
+    await save(name, await read(url, source))
+  }
+  return fetchUkvRaster(directory, latitude, longitude, undefined, true)
+}
+
+module.exports = { fetchUkvRaster, sampleUkvForecast }

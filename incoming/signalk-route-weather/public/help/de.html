@@ -1,6 +1,7 @@
 <article lang="de">
 <p>Multi De, NL, GB, FR
 Download:  <a href="https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases">https://github.com/SignalKuser/LTC_Ocpn_Route_Importer/releases</a></p>
+<h3>Wetteranbieter auf Seite 3 prüfen</h3><p>Anbieter markieren und „Ausgewählte Anbieter testen“ wählen. Als Testposition dient der erste Wegpunkt der gewählten Route. Der Test prüft den Abrufpfad und zeigt, ob sich Windwerte auswerten lassen. Rasterproben werden auch bei leerem Cache abgerufen und sind pro Anbieter auf 8 MiB begrenzt.</p>
 <h3>Voraussetzungen</h3>
 <p>Signal K ARM64</p>
 <p>Für GRIB- oder NetCDF-Auswertung Abschnitt „Weitere Installationen“ lesen.</p>
@@ -30,9 +31,9 @@ Das Plugin selber erreicht man unter Webapps.</p>
 deshalb installiert man bei Onlinezugang auf dem PI am Terminal:</p>
 <pre><code class="language-bash">sudo apt-get update
 sudo apt-get install libeccodes-tools
-sudo apt-get install bzip2  # DWD
 sudo apt-get install python3-gdal  # Met Office UKV (NetCDF)
 </code></pre>
+<p>DWD ICON-EU verwendet das native DWD-Dreiecksgitter. Das Paket <code>libeccodes-tools</code> enthält auch das dafür benötigte <code>grib_dump</code>.</p>
 <h3>Erwartete Signal-K-Plugins</h3>
 <p>Für SMHI-Vorhersagen in Signal K das Plugin „SMHI Weather Provider“ installieren und aktivieren.</p>
 <h3>OpenCPN-Konfiguration</h3>
