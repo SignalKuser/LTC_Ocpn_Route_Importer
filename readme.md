@@ -1,6 +1,6 @@
 ## LTC_WeatherRoute_Importer 1.1.59
-various bugs fixed
-help improved
+various bugs fixed - help improved
+
 ## LTC_WeatherRoute_Importer 1.1.57
 
 ## LTC_WeatherRoute_Importer 1.1.53
