@@ -1,7 +1,6 @@
 ## LTC_WeatherRoute_Importer 1.1.59
-
-Listed under Weather in the Signal K App Store.
-
+various bugs fixed
+help improved
 ## LTC_WeatherRoute_Importer 1.1.57
 
 ## LTC_WeatherRoute_Importer 1.1.53
