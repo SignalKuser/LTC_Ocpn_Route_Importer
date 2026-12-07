@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.59
+
+- List the plugin under Weather in the Signal K App Store.
+
+
 ## 1.1.52
 
 - Saved weather runs show the actual size and names of the raster files used and whether the run required a new download.

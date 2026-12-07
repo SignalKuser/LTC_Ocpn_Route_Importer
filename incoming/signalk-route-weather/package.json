@@ -1,11 +1,12 @@
 {
   "name": "signalk-route-weather",
-  "version": "1.1.58",
+  "version": "1.1.59",
   "description": "Marine weather at each waypoint’s estimated arrival time. Import routes directly from OpenCPN with the Route Sender plugin from GitHub, or from qtVlm.",
   "keywords": [
     "signalk-node-server-plugin",
     "signalk-webapp",
-    "signalk-plugin-configurator"
+    "signalk-plugin-configurator",
+    "signalk-category-weather"
   ],
   "repository": {
     "type": "git",
@@ -15,7 +16,7 @@
   "signalk-plugin-enabled-by-default": false,
   "signalk": {
     "appIcon": "./assets/icons/route-sender-webapp.png",
-    "displayName": "LTC_WeatherRoute_Importer v.1.1.58"
+    "displayName": "LTC_WeatherRoute_Importer v.1.1.59"
   },
   "main": "plugin/index.js",
   "scripts": {
