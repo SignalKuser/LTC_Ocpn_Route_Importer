@@ -1,15 +1,11 @@
+## LTC_WeatherRoute_Importer 1.1.61
 ## LTC_WeatherRoute_Importer 1.1.59
 various bugs fixed - help improved
-
 ## LTC_WeatherRoute_Importer 1.1.57
-
 ## LTC_WeatherRoute_Importer 1.1.53
 route selection hardened
-
 ## LTC_WeatherRoute_Importer 1.1.52
-
-
-## LTC_WeatherRoute_Importer1.1.50
+## LTC_WeatherRoute_Importer 1.1.50
 Name changed because other direct import options are also possible
 ## LTC_Ocpn_Route_Importerv.1.1.47
 
