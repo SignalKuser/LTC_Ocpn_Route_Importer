@@ -1,4 +1,8 @@
-# LTC_WeatherRoute_Importer 1.1.59
+# LTC_WeatherRoute_Importer 1.1.61
+
+With Météo-France AROME selected, choose precipitation (mm), total cloud cover (%) or relative humidity at 2 m (%) before requesting a new forecast. These fields come from the same SP1 files as the wind. Precipitation is the total for the source accumulation period, not an hourly rate. A dash indicates a missing value. Existing saved runs are unchanged.
+
+AROME test: reads GRIB2 headers and one matching 10 m U/V pair via HTTP ranges. Requires partial responses and a decodable wind forecast. The 8 MiB sample limit includes headers. Full SP1 downloads still have a 96 MiB per-file limit.
 
 The Route dropdown shows transfer dates and times when available. For weather runs that use raster files, the Saved Weather Run dropdown shows the size of the raster data used. The details show the filenames and whether new data was transferred. Page 3 shows the download time or, for older files, the file date.
 

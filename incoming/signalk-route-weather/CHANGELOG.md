@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.61
+
+Météo-France AROME adds optional precipitation, total cloud cover and 2 m relative humidity. Missing values leave a gap at the affected time. The 8 MiB range-based provider check is retained.
+
+## 1.1.60
+
+AROME provider check uses HTTP byte ranges for matching 10 m wind fields within the existing 8 MiB budget. Full forecasts are unchanged.
+
 ## 1.1.59
 
 - List the plugin under Weather in the Signal K App Store.

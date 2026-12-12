@@ -335,13 +335,17 @@ async function francePlan() {
   throw failure(`${source} has no recent surface forecast run`, 502)
 }
 
-async function fetchFrance(directory, lat, lon, onBytes, onFile) {
+async function fetchFrance(directory, lat, lon, onBytes, onFile, extras) {
   const source = 'Météo-France AROME'
   if (lat < 37.5 || lat > 55.4 || lon < -12 || lon > 16) throw failure(`Waypoint is outside the ${source} grid`, 422)
   const plan = await recentListing('arome', francePlan)
   const filename = await cachedGrid(directory, `meteo-france-arome-${plan.stamp}.grib2`, (temporary, signal) => appendGrids(temporary, plan.files,
     (url) => download(url, source, signal, onBytes, 96 * megabyte), source, 2))
-  return readForecast(filename, lat, lon, source, onFile)
+  if (!extras.length) return readForecast(filename, lat, lon, source, onFile)
+  const { parseFrance, keys } = require('./arome-extras')
+  const records = parseFrance(await readGrid(filename, lat, lon, keys), extras)
+  onFile?.(filename)
+  return records
 }
 
 async function fetchRegionalForecast(provider, directory, latitude, longitude, apiKey, onBytes, extras = [], onFile) {
@@ -351,7 +355,7 @@ async function fetchRegionalForecast(provider, directory, latitude, longitude, a
   if (provider === 'noaa-gfs025') return fetchGfs(directory, latitude, longitude, onBytes, extras.includes('cloud'), onFile)
   if (provider === 'kmi-grib') return fetchKmi(directory, latitude, longitude, onBytes, onFile)
   if (provider === 'knmi-grib') return fetchKnmi(directory, latitude, longitude, apiKey, onBytes, onFile)
-  return fetchFrance(directory, latitude, longitude, onBytes, onFile)
+  return fetchFrance(directory, latitude, longitude, onBytes, onFile, extras)
 }
 
 async function sampleRegionalRaster(provider, lat, lon, apiKey, { read, save }) {
@@ -401,7 +405,7 @@ async function sampleRegionalRaster(provider, lat, lon, apiKey, { read, save }) 
   }
   const source = 'Météo-France AROME'
   const plan = await francePlan()
-  const bytes = await read(plan.files[0], source)
+  const bytes = await require('./arome-sample').sampleWind(plan.files[0], source, read)
   return readForecast(await save('arome.grib2', validateGrib(bytes, source)), lat, lon, source)
 }
 

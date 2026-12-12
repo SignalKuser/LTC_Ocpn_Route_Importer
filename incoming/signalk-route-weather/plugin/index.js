@@ -57,6 +57,7 @@ const ATMOSPHERIC_EXTRAS = {
   'dmi-grib': ['cloud'],
   'ecmwf-01-grib': ['cloud'],
   'ecmwf-grib': ['cloud'],
+  'meteo-france-grib': ['precipitation', 'cloud', 'humidity'],
   'dwd-grib': ['cloud'],
   'noaa-gfs025': ['cloud']
 }
