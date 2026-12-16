@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.62
+
+- Show a UTC clock and the device time with its UTC offset beside Help. Choose device time or UTC for arrival times and forecasts. Move the connection indicator next to the version.
+
 ## 1.1.61
 
 Météo-France AROME adds optional precipitation, total cloud cover and 2 m relative humidity. Missing values leave a gap at the affected time. The 8 MiB range-based provider check is retained.

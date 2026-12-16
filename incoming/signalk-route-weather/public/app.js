@@ -87,18 +87,18 @@ const translations = {
     'Engine on/off':'Maschine an/aus','Motor description':'Bei aktivierter Maschine wird die eingestellte Motor-SOG für die ETA verwendet.','STW through water':'STW – Speed Through Water','STW description':'Wenn GPS/SOG fehlt, kann STW als Geschwindigkeitsbasis für die ETA dienen; mit Strömungsvektor wird die Fahrt über Grund prognostiziert. Ohne GPS-Position bleibt der tatsächliche Routenfortschritt unbekannt.','Current vector':'Strömungsvektor','Checking current source …':'Prüfe eure LTC-Strömungsdaten …',
     'LTC boat polar':'Polardaten','Select LTC polar':'LTC-Polardatei auswählen, um Windwinkel und Fahrt durchs Wasser zu berechnen.','SMHI forecast wind':'SMHI-Vorhersagewind','Forecast wind description':'SMHI-Wind für die LTC-Polar und ETA entlang der Route verwenden.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Bordwind (Signal K)','Checking onboard wind …':'Prüfe eigene Windmessung …',
     'LTC POLAR DATA DIRECTORY':'LTC-POLARDATEN-ORDNER AUF DEM SIGNAL-K-PI','Polar directory help':'Der Pfad ist pro Pi einstellbar. LTC speichert eigene Polaren als JSON-Dateien. Beispiel: /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'ORDNER','Check and save':'Ordner prüfen und übernehmen','SAVED LTC POLARS':'GESPEICHERTE LTC-POLARE','Configure polar directory first':'Zuerst Polardaten-Ordner konfigurieren',
-    'SELECTED ROUTE':'AUSGEWÄHLTE ROUTE','No route selected':'Noch keine Route ausgewählt','Distance remaining':'Restdistanz','Weather loaded':'Wetter geladen','Forecast along route':'Wettervorhersage entlang der Route','WAYPOINT':'WEGPUNKT','ARRIVAL':'ANKUNFT','WIND':'WIND','TEMPERATURE':'TEMPERATUR','AIR PRESSURE':'LUFTDRUCK','Select a route to calculate forecast':'Route aus der Liste auswählen, um die Vorhersage zu berechnen.','Status help':'GPS/SOG/COG aktualisieren unterwegs den Fortschritt. Motor, STW, LTC-Polare und Strömungsvektor sind einzeln zuschaltbar.','Forecast source':'Prognose: SMHI über Signal K Weather API · Alle Zeiten Ortszeit des PCs',
+    'SELECTED ROUTE':'AUSGEWÄHLTE ROUTE','No route selected':'Noch keine Route ausgewählt','Distance remaining':'Restdistanz','Weather loaded':'Wetter geladen','Forecast along route':'Wettervorhersage entlang der Route','WAYPOINT':'WEGPUNKT','ARRIVAL':'ANKUNFT','WIND':'WIND','TEMPERATURE':'TEMPERATUR','AIR PRESSURE':'LUFTDRUCK','Select a route to calculate forecast':'Route aus der Liste auswählen, um die Vorhersage zu berechnen.','Status help':'GPS/SOG/COG aktualisieren unterwegs den Fortschritt. Motor, STW, LTC-Polare und Strömungsvektor sind einzeln zuschaltbar.','Forecast source':'Prognose: SMHI über Signal K Weather API',
     'Delete route?':'Route „{name}“ aus Signal K löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.','No suitable routes':'Signal K enthält noch keine geeignete Route mit mindestens zwei Wegpunkten.','Route refresh failed':'Routen konnten nicht aktualisiert werden: {error}','Route deleted':'Route „{name}“ wurde gelöscht.','Route delete failed':'Route konnte nicht gelöscht werden: {error}','No routes found':'Keine importierten Routen gefunden','No weather providers':'Keine Wetteranbieter registriert','Providers unavailable':'Wetteranbieter nicht erreichbar',
     'Forecast missing':'Vorhersage fehlt','ETA unavailable':'ETA nicht berechenbar','Enable ETA source':'Eine ETA-Quelle aktivieren.','Already passed':'Bereits passiert','Loading forecast':'Wird geladen …','No matching forecast':'Keine passende Zeitstufe','Weather refreshed':'Wetterdaten abgerufen und gespeichert.','Forecast unavailable':'Vorhersage fehlt für {count} Wegpunkt(e).','No provider selected':'Kein Wetteranbieter ausgewählt. SMHI in Signal K aktivieren oder einen Anbieter auswählen.','Passed suffix':' · passiert','Forecast':'Vorhersage','Current':'Strom','Along':'längs'
   },
   nl: {
-    'Language':'Taal','Connecting to Signal K':'Verbinden met Signal K','Weather along the route':'Weer langs de route','ROUTE':'ROUTE','Loading routes …':'Routes laden …','Delete':'Verwijderen','WEATHER PROVIDER':'WEERAANBIEDER','Loading providers …':'Aanbieders laden …','WEATHER REFRESH':'WEER VERVERSEN','Every 15 minutes':'Elke 15 minuten','Every 30 minutes':'Elke 30 minuten','Every 1 hour':'Elk uur','Every 2 hours':'Elke 2 uur','Every 3 hours':'Elke 3 uur','Every 6 hours':'Elke 6 uur','Every 12 hours':'Elke 12 uur','Every 24 hours':'Elke 24 uur','Refresh now':'Nu verversen','ETA CALCULATION':'ETA-BEREKENING','Choose optional data sources':'Kies optionele gegevensbronnen','GPS, SOG and COG':'GPS, SOG en COG','GPS description':'Positie en werkelijke snelheid over de grond; bevat al wind- en stromingseffecten.','Engine on/off':'Motor aan/uit','Motor description':'Met de motor ingeschakeld gebruikt de ETA de ingestelde Motor-SOG.','STW through water':'STW – Speed Through Water','STW description':'Als GPS/SOG ontbreekt, kan STW als snelheid voor de ETA dienen; met een stroomvector wordt snelheid over de grond voorspeld. Zonder GPS-positie is de voortgang op de route onbekend.','Current vector':'Stroomvector','Checking current source …':'Stroombron van Signal K controleren …','LTC boat polar':'Polaire gegevens','Select LTC polar':'Selecteer een LTC-polar om windhoek en snelheid door het water te berekenen.','SMHI forecast wind':'SMHI-windverwachting','Forecast wind description':'Gebruik SMHI-wind voor LTC-polar en ETA langs de route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Wind aan boord (Signal K)','Checking onboard wind …':'Eigen windmeting controleren …','LTC POLAR DATA DIRECTORY':'LTC-POLARDATAMAP OP DE SIGNAL-K-PI','Polar directory help':'Het pad is per Pi instelbaar. LTC bewaart eigen polars als JSON-bestanden. Voorbeeld: /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'MAP','Check and save':'Controleren en opslaan','SAVED LTC POLARS':'OPGESLAGEN LTC-POLARS','Configure polar directory first':'Configureer eerst de polarmap','SELECTED ROUTE':'GESELECTEERDE ROUTE','No route selected':'Geen route geselecteerd','Distance remaining':'Resterende afstand','Weather loaded':'Weer geladen','Forecast along route':'Weersverwachting langs de route','WAYPOINT':'WAYPOINT','ARRIVAL':'AANKOMST','WIND':'WIND','TEMPERATURE':'TEMPERATUUR','AIR PRESSURE':'LUCHTDRUK','Select a route to calculate forecast':'Selecteer een route om de verwachting te berekenen.','Status help':'GPS/SOG/COG werken de voortgang bij. Motor, STW, LTC-polar en stroomvector zijn afzonderlijk in te schakelen.','Forecast source':'Verwachting: SMHI via Signal K Weather API · Alle tijden lokale tijd van de pc','Delete route?':'Route „{name}“ uit Signal K verwijderen? Dit kan niet ongedaan worden gemaakt.','No suitable routes':'Signal K bevat geen geschikte route met minstens twee waypoints.','Route refresh failed':'Routes konden niet worden bijgewerkt: {error}','Route deleted':'Route „{name}“ is verwijderd.','Route delete failed':'Route kon niet worden verwijderd: {error}','No routes found':'Geen geïmporteerde routes gevonden','No weather providers':'Geen weerproviders geregistreerd','Providers unavailable':'Weerproviders niet bereikbaar','Forecast missing':'Verwachting ontbreekt','ETA unavailable':'ETA niet berekenbaar','Enable ETA source':'Schakel een ETA-bron in.','Already passed':'Al gepasseerd','Loading forecast':'Laden …','No matching forecast':'Geen passend tijdstip','Weather refreshed':'Weergegevens opgehaald en opgeslagen.','Forecast unavailable':'Verwachting ontbreekt voor {count} waypoint(s).','No provider selected':'Geen weerprovider geselecteerd. Schakel SMHI in Signal K in of kies een provider.','Passed suffix':' · gepasseerd','Forecast':'Verwachting','Current':'Stroom','Along':'langs'
+    'Language':'Taal','Connecting to Signal K':'Verbinden met Signal K','Weather along the route':'Weer langs de route','ROUTE':'ROUTE','Loading routes …':'Routes laden …','Delete':'Verwijderen','WEATHER PROVIDER':'WEERAANBIEDER','Loading providers …':'Aanbieders laden …','WEATHER REFRESH':'WEER VERVERSEN','Every 15 minutes':'Elke 15 minuten','Every 30 minutes':'Elke 30 minuten','Every 1 hour':'Elk uur','Every 2 hours':'Elke 2 uur','Every 3 hours':'Elke 3 uur','Every 6 hours':'Elke 6 uur','Every 12 hours':'Elke 12 uur','Every 24 hours':'Elke 24 uur','Refresh now':'Nu verversen','ETA CALCULATION':'ETA-BEREKENING','Choose optional data sources':'Kies optionele gegevensbronnen','GPS, SOG and COG':'GPS, SOG en COG','GPS description':'Positie en werkelijke snelheid over de grond; bevat al wind- en stromingseffecten.','Engine on/off':'Motor aan/uit','Motor description':'Met de motor ingeschakeld gebruikt de ETA de ingestelde Motor-SOG.','STW through water':'STW – Speed Through Water','STW description':'Als GPS/SOG ontbreekt, kan STW als snelheid voor de ETA dienen; met een stroomvector wordt snelheid over de grond voorspeld. Zonder GPS-positie is de voortgang op de route onbekend.','Current vector':'Stroomvector','Checking current source …':'Stroombron van Signal K controleren …','LTC boat polar':'Polaire gegevens','Select LTC polar':'Selecteer een LTC-polar om windhoek en snelheid door het water te berekenen.','SMHI forecast wind':'SMHI-windverwachting','Forecast wind description':'Gebruik SMHI-wind voor LTC-polar en ETA langs de route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Wind aan boord (Signal K)','Checking onboard wind …':'Eigen windmeting controleren …','LTC POLAR DATA DIRECTORY':'LTC-POLARDATAMAP OP DE SIGNAL-K-PI','Polar directory help':'Het pad is per Pi instelbaar. LTC bewaart eigen polars als JSON-bestanden. Voorbeeld: /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'MAP','Check and save':'Controleren en opslaan','SAVED LTC POLARS':'OPGESLAGEN LTC-POLARS','Configure polar directory first':'Configureer eerst de polarmap','SELECTED ROUTE':'GESELECTEERDE ROUTE','No route selected':'Geen route geselecteerd','Distance remaining':'Resterende afstand','Weather loaded':'Weer geladen','Forecast along route':'Weersverwachting langs de route','WAYPOINT':'WAYPOINT','ARRIVAL':'AANKOMST','WIND':'WIND','TEMPERATURE':'TEMPERATUUR','AIR PRESSURE':'LUCHTDRUK','Select a route to calculate forecast':'Selecteer een route om de verwachting te berekenen.','Status help':'GPS/SOG/COG werken de voortgang bij. Motor, STW, LTC-polar en stroomvector zijn afzonderlijk in te schakelen.','Forecast source':'Verwachting: SMHI via Signal K Weather API','Delete route?':'Route „{name}“ uit Signal K verwijderen? Dit kan niet ongedaan worden gemaakt.','No suitable routes':'Signal K bevat geen geschikte route met minstens twee waypoints.','Route refresh failed':'Routes konden niet worden bijgewerkt: {error}','Route deleted':'Route „{name}“ is verwijderd.','Route delete failed':'Route kon niet worden verwijderd: {error}','No routes found':'Geen geïmporteerde routes gevonden','No weather providers':'Geen weerproviders geregistreerd','Providers unavailable':'Weerproviders niet bereikbaar','Forecast missing':'Verwachting ontbreekt','ETA unavailable':'ETA niet berekenbaar','Enable ETA source':'Schakel een ETA-bron in.','Already passed':'Al gepasseerd','Loading forecast':'Laden …','No matching forecast':'Geen passend tijdstip','Weather refreshed':'Weergegevens opgehaald en opgeslagen.','Forecast unavailable':'Verwachting ontbreekt voor {count} waypoint(s).','No provider selected':'Geen weerprovider geselecteerd. Schakel SMHI in Signal K in of kies een provider.','Passed suffix':' · gepasseerd','Forecast':'Verwachting','Current':'Stroom','Along':'langs'
   },
   fr: {
-    'Language':'Langue','Connecting to Signal K':'Connexion à Signal K','Weather along the route':'Météo le long de la route','ROUTE':'ROUTE','Loading routes …':'Chargement des routes …','Delete':'Supprimer','WEATHER PROVIDER':'FOURNISSEUR MÉTÉO','Loading providers …':'Chargement des fournisseurs …','WEATHER REFRESH':'ACTUALISATION MÉTÉO','Every 15 minutes':'Toutes les 15 minutes','Every 30 minutes':'Toutes les 30 minutes','Every 1 hour':'Toutes les heures','Every 2 hours':'Toutes les 2 heures','Every 3 hours':'Toutes les 3 heures','Every 6 hours':'Toutes les 6 heures','Every 12 hours':'Toutes les 12 heures','Every 24 hours':'Toutes les 24 heures','Refresh now':'Actualiser','ETA CALCULATION':'CALCUL DE L’ETA','Choose optional data sources':'Choisir les sources de données facultatives','GPS, SOG and COG':'GPS, SOG et COG','GPS description':'Position et vitesse fond réelle ; inclut déjà les effets du vent et du courant.','Engine on/off':'Moteur marche/arrêt','Motor description':'Lorsque le moteur est activé, l’ETA utilise la valeur Motor-SOG réglée.','STW through water':'STW – Speed Through Water','STW description':'Si le GPS/SOG manque, la STW peut servir de base de vitesse pour l’ETA ; avec un vecteur de courant, la vitesse fond est estimée. Sans position GPS, la progression réelle sur la route reste inconnue.','Current vector':'Vecteur de courant','Checking current source …':'Vérification de la source de courant Signal K …','LTC boat polar':'Données polaires','Select LTC polar':'Sélectionnez une polaire LTC pour calculer l’angle du vent et la vitesse dans l’eau.','SMHI forecast wind':'Prévision de vent SMHI','Forecast wind description':'Utiliser le vent SMHI pour la polaire LTC et l’ETA le long de la route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Vent mesuré à bord (Signal K)','Checking onboard wind …':'Vérification de la mesure de vent …','LTC POLAR DATA DIRECTORY':'DOSSIER DES POLAIRES LTC SUR LE PI SIGNAL K','Polar directory help':'Le chemin est configurable sur chaque Pi. LTC enregistre les polaires en fichiers JSON. Exemple : /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'DOSSIER','Check and save':'Vérifier et enregistrer','SAVED LTC POLARS':'POLAIRES LTC ENREGISTRÉES','Configure polar directory first':'Configurez d’abord le dossier des polaires','SELECTED ROUTE':'ROUTE SÉLECTIONNÉE','No route selected':'Aucune route sélectionnée','Distance remaining':'Distance restante','Weather loaded':'Météo chargée','Forecast along route':'Prévisions météo le long de la route','WAYPOINT':'POINT DE ROUTE','ARRIVAL':'ARRIVÉE','WIND':'VENT','TEMPERATURE':'TEMPÉRATURE','AIR PRESSURE':'PRESSION','Select a route to calculate forecast':'Sélectionnez une route pour calculer les prévisions.','Status help':'Le GPS/SOG/COG met à jour la progression. Moteur, STW, polaire LTC et courant sont activables séparément.','Forecast source':'Prévisions : SMHI via l’API météo Signal K · Heures locales du PC','Delete route?':'Supprimer la route « {name} » de Signal K ? Cette action est irréversible.','No suitable routes':'Signal K ne contient aucune route adaptée avec au moins deux points.','Route refresh failed':'Échec de l’actualisation des routes : {error}','Route deleted':'La route « {name} » a été supprimée.','Route delete failed':'Impossible de supprimer la route : {error}','No routes found':'Aucune route importée','No weather providers':'Aucun fournisseur météo enregistré','Providers unavailable':'Fournisseurs météo inaccessibles','Forecast missing':'Prévision manquante','ETA unavailable':'ETA non calculable','Enable ETA source':'Activez une source ETA.','Already passed':'Déjà passé','Loading forecast':'Chargement …','No matching forecast':'Aucun créneau correspondant','Weather refreshed':'Données météo mises à jour. Prochaine mise à jour dans {interval}.','Forecast unavailable':'Prévision absente pour {count} point(s). Prochaine mise à jour dans {interval}.','No provider selected':'Aucun fournisseur météo sélectionné. Activez SMHI dans Signal K ou choisissez un fournisseur.','Passed suffix':' · passé','Forecast':'Prévision','Current':'Courant','Along':'longitudinal'
+    'Language':'Langue','Connecting to Signal K':'Connexion à Signal K','Weather along the route':'Météo le long de la route','ROUTE':'ROUTE','Loading routes …':'Chargement des routes …','Delete':'Supprimer','WEATHER PROVIDER':'FOURNISSEUR MÉTÉO','Loading providers …':'Chargement des fournisseurs …','WEATHER REFRESH':'ACTUALISATION MÉTÉO','Every 15 minutes':'Toutes les 15 minutes','Every 30 minutes':'Toutes les 30 minutes','Every 1 hour':'Toutes les heures','Every 2 hours':'Toutes les 2 heures','Every 3 hours':'Toutes les 3 heures','Every 6 hours':'Toutes les 6 heures','Every 12 hours':'Toutes les 12 heures','Every 24 hours':'Toutes les 24 heures','Refresh now':'Actualiser','ETA CALCULATION':'CALCUL DE L’ETA','Choose optional data sources':'Choisir les sources de données facultatives','GPS, SOG and COG':'GPS, SOG et COG','GPS description':'Position et vitesse fond réelle ; inclut déjà les effets du vent et du courant.','Engine on/off':'Moteur marche/arrêt','Motor description':'Lorsque le moteur est activé, l’ETA utilise la valeur Motor-SOG réglée.','STW through water':'STW – Speed Through Water','STW description':'Si le GPS/SOG manque, la STW peut servir de base de vitesse pour l’ETA ; avec un vecteur de courant, la vitesse fond est estimée. Sans position GPS, la progression réelle sur la route reste inconnue.','Current vector':'Vecteur de courant','Checking current source …':'Vérification de la source de courant Signal K …','LTC boat polar':'Données polaires','Select LTC polar':'Sélectionnez une polaire LTC pour calculer l’angle du vent et la vitesse dans l’eau.','SMHI forecast wind':'Prévision de vent SMHI','Forecast wind description':'Utiliser le vent SMHI pour la polaire LTC et l’ETA le long de la route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Vent mesuré à bord (Signal K)','Checking onboard wind …':'Vérification de la mesure de vent …','LTC POLAR DATA DIRECTORY':'DOSSIER DES POLAIRES LTC SUR LE PI SIGNAL K','Polar directory help':'Le chemin est configurable sur chaque Pi. LTC enregistre les polaires en fichiers JSON. Exemple : /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'DOSSIER','Check and save':'Vérifier et enregistrer','SAVED LTC POLARS':'POLAIRES LTC ENREGISTRÉES','Configure polar directory first':'Configurez d’abord le dossier des polaires','SELECTED ROUTE':'ROUTE SÉLECTIONNÉE','No route selected':'Aucune route sélectionnée','Distance remaining':'Distance restante','Weather loaded':'Météo chargée','Forecast along route':'Prévisions météo le long de la route','WAYPOINT':'POINT DE ROUTE','ARRIVAL':'ARRIVÉE','WIND':'VENT','TEMPERATURE':'TEMPÉRATURE','AIR PRESSURE':'PRESSION','Select a route to calculate forecast':'Sélectionnez une route pour calculer les prévisions.','Status help':'Le GPS/SOG/COG met à jour la progression. Moteur, STW, polaire LTC et courant sont activables séparément.','Forecast source':'Prévisions : SMHI via l’API météo Signal K','Delete route?':'Supprimer la route « {name} » de Signal K ? Cette action est irréversible.','No suitable routes':'Signal K ne contient aucune route adaptée avec au moins deux points.','Route refresh failed':'Échec de l’actualisation des routes : {error}','Route deleted':'La route « {name} » a été supprimée.','Route delete failed':'Impossible de supprimer la route : {error}','No routes found':'Aucune route importée','No weather providers':'Aucun fournisseur météo enregistré','Providers unavailable':'Fournisseurs météo inaccessibles','Forecast missing':'Prévision manquante','ETA unavailable':'ETA non calculable','Enable ETA source':'Activez une source ETA.','Already passed':'Déjà passé','Loading forecast':'Chargement …','No matching forecast':'Aucun créneau correspondant','Weather refreshed':'Données météo mises à jour. Prochaine mise à jour dans {interval}.','Forecast unavailable':'Prévision absente pour {count} point(s). Prochaine mise à jour dans {interval}.','No provider selected':'Aucun fournisseur météo sélectionné. Activez SMHI dans Signal K ou choisissez un fournisseur.','Passed suffix':' · passé','Forecast':'Prévision','Current':'Courant','Along':'longitudinal'
   },
   gb: {
-    'Language':'Language','Connecting to Signal K':'Connecting to Signal K','Weather along the route':'Weather along the route','ROUTE':'ROUTE','Loading routes …':'Loading routes …','Delete':'Delete','WEATHER PROVIDER':'WEATHER PROVIDER','Loading providers …':'Loading providers …','WEATHER REFRESH':'WEATHER REFRESH','Every 15 minutes':'Every 15 minutes','Every 30 minutes':'Every 30 minutes','Every 1 hour':'Every 1 hour','Every 2 hours':'Every 2 hours','Every 3 hours':'Every 3 hours','Every 6 hours':'Every 6 hours','Every 12 hours':'Every 12 hours','Every 24 hours':'Every 24 hours','Refresh now':'Refresh now','ETA CALCULATION':'ETA CALCULATION','Choose optional data sources':'Choose optional data sources','GPS, SOG and COG':'GPS, SOG and COG','GPS description':'Position and actual speed over ground; already includes wind and current effects.','Engine on/off':'Engine on/off','Motor description':'With the engine enabled, ETA uses the configured Motor-SOG.','STW through water':'STW – Speed Through Water','STW description':'If GPS/SOG is unavailable, STW can provide the ETA speed basis; with a current vector, speed over ground is forecast. Without a GPS position, actual progress along the route is unknown.','Current vector':'Current vector','Checking current source …':'Checking Signal K current source …','LTC boat polar':'Polar data','Select LTC polar':'Select an LTC polar to calculate wind angle and speed through water.','SMHI forecast wind':'SMHI forecast wind','Forecast wind description':'Use SMHI wind with the LTC polar to calculate ETA along the route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Onboard wind (Signal K)','Checking onboard wind …':'Checking onboard wind measurement …','LTC POLAR DATA DIRECTORY':'LTC POLAR DATA DIRECTORY ON SIGNAL K PI','Polar directory help':'The path is configurable per Pi. LTC saves personal polars as JSON files. Example: /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'DIRECTORY','Check and save':'Check and save','SAVED LTC POLARS':'SAVED LTC POLARS','Configure polar directory first':'Configure the polar directory first','SELECTED ROUTE':'SELECTED ROUTE','No route selected':'No route selected','Distance remaining':'Distance remaining','Weather loaded':'Weather loaded','Forecast along route':'Weather forecast along the route','WAYPOINT':'WAYPOINT','ARRIVAL':'ARRIVAL','WIND':'WIND','TEMPERATURE':'TEMPERATURE','AIR PRESSURE':'AIR PRESSURE','Select a route to calculate forecast':'Select a route to calculate the forecast.','Status help':'GPS/SOG/COG update progress underway. Motor, STW, LTC polar and current vector can be enabled separately.','Forecast source':'Forecast: SMHI via Signal K Weather API · All times are local to the PC','Delete route?':'Delete route “{name}” from Signal K? This cannot be undone.','No suitable routes':'Signal K contains no suitable route with at least two waypoints.','Route refresh failed':'Could not refresh routes: {error}','Route deleted':'Route “{name}” was deleted.','Route delete failed':'Could not delete route: {error}','No routes found':'No imported routes found','No weather providers':'No weather providers registered','Providers unavailable':'Weather providers unavailable','Forecast missing':'Forecast unavailable','ETA unavailable':'ETA cannot be calculated','Enable ETA source':'Enable an ETA source.','Already passed':'Already passed','Loading forecast':'Loading …','No matching forecast':'No matching forecast time','Weather refreshed':'Weather data refreshed. Next update in {interval}.','Forecast unavailable':'Forecast unavailable for {count} waypoint(s). Next update in {interval}.','No provider selected':'No weather provider selected. Enable SMHI in Signal K or choose a provider.','Passed suffix':' · passed','Forecast':'Forecast','Current':'Current','Along':'along'
+    'Language':'Language','Connecting to Signal K':'Connecting to Signal K','Weather along the route':'Weather along the route','ROUTE':'ROUTE','Loading routes …':'Loading routes …','Delete':'Delete','WEATHER PROVIDER':'WEATHER PROVIDER','Loading providers …':'Loading providers …','WEATHER REFRESH':'WEATHER REFRESH','Every 15 minutes':'Every 15 minutes','Every 30 minutes':'Every 30 minutes','Every 1 hour':'Every 1 hour','Every 2 hours':'Every 2 hours','Every 3 hours':'Every 3 hours','Every 6 hours':'Every 6 hours','Every 12 hours':'Every 12 hours','Every 24 hours':'Every 24 hours','Refresh now':'Refresh now','ETA CALCULATION':'ETA CALCULATION','Choose optional data sources':'Choose optional data sources','GPS, SOG and COG':'GPS, SOG and COG','GPS description':'Position and actual speed over ground; already includes wind and current effects.','Engine on/off':'Engine on/off','Motor description':'With the engine enabled, ETA uses the configured Motor-SOG.','STW through water':'STW – Speed Through Water','STW description':'If GPS/SOG is unavailable, STW can provide the ETA speed basis; with a current vector, speed over ground is forecast. Without a GPS position, actual progress along the route is unknown.','Current vector':'Current vector','Checking current source …':'Checking Signal K current source …','LTC boat polar':'Polar data','Select LTC polar':'Select an LTC polar to calculate wind angle and speed through water.','SMHI forecast wind':'SMHI forecast wind','Forecast wind description':'Use SMHI wind with the LTC polar to calculate ETA along the route.','AWS label':'AWS – Apparent Wind Speed','Onboard wind':'Onboard wind (Signal K)','Checking onboard wind …':'Checking onboard wind measurement …','LTC POLAR DATA DIRECTORY':'LTC POLAR DATA DIRECTORY ON SIGNAL K PI','Polar directory help':'The path is configurable per Pi. LTC saves personal polars as JSON files. Example: /home/pi/LTC/Polardata/speech2polardata','DIRECTORY':'DIRECTORY','Check and save':'Check and save','SAVED LTC POLARS':'SAVED LTC POLARS','Configure polar directory first':'Configure the polar directory first','SELECTED ROUTE':'SELECTED ROUTE','No route selected':'No route selected','Distance remaining':'Distance remaining','Weather loaded':'Weather loaded','Forecast along route':'Weather forecast along the route','WAYPOINT':'WAYPOINT','ARRIVAL':'ARRIVAL','WIND':'WIND','TEMPERATURE':'TEMPERATURE','AIR PRESSURE':'AIR PRESSURE','Select a route to calculate forecast':'Select a route to calculate the forecast.','Status help':'GPS/SOG/COG update progress underway. Motor, STW, LTC polar and current vector can be enabled separately.','Forecast source':'Forecast: SMHI via Signal K Weather API','Delete route?':'Delete route “{name}” from Signal K? This cannot be undone.','No suitable routes':'Signal K contains no suitable route with at least two waypoints.','Route refresh failed':'Could not refresh routes: {error}','Route deleted':'Route “{name}” was deleted.','Route delete failed':'Could not delete route: {error}','No routes found':'No imported routes found','No weather providers':'No weather providers registered','Providers unavailable':'Weather providers unavailable','Forecast missing':'Forecast unavailable','ETA unavailable':'ETA cannot be calculated','Enable ETA source':'Enable an ETA source.','Already passed':'Already passed','Loading forecast':'Loading …','No matching forecast':'No matching forecast time','Weather refreshed':'Weather data refreshed. Next update in {interval}.','Forecast unavailable':'Forecast unavailable for {count} waypoint(s). Next update in {interval}.','No provider selected':'No weather provider selected. Enable SMHI in Signal K or choose a provider.','Passed suffix':' · passed','Forecast':'Forecast','Current':'Current','Along':'along'
   }
 }
 
@@ -167,10 +167,10 @@ for (const [locale, text] of Object.entries({
   fr: { 'SAVED WEATHER RUN':'PRÉVISION ENREGISTRÉE','No saved weather runs':'Aucune prévision enregistrée','Hide raster providers':'Masquer les fournisseurs raster','Weather online':'Service météo en ligne','Weather offline':'Service météo hors ligne','Snapshot deleted':'Prévision enregistrée supprimée.','Snapshot delete failed':'Impossible de supprimer la prévision : {error}','Snapshot save failed':'Impossible d’enregistrer durablement les données météo : {error}','Raster provider inactive':'Raster · téléchargement et traitement non activés','CURRENT DATA DIRECTORY':'DONNÉES DE COURANT LTC SUR LE PI SIGNAL K','Current directory placeholder':'Chemin absolu vers le dossier contenant les régions','Current directory help':'Dossier racine des paires HARMONIC/IDX régionales. Exemple : /home/pi/LTC/Copernicus_Harmonics/TideConverter/ergebnisse.','Check current data':'Vérifier le dossier','No current pairs':'Aucune paire HARMONIC/IDX trouvée.','Current coverage':'{datasets} paires régionales trouvées. Meilleure couverture : {best} ; {covered}/{total} points à moins de 15 km d’une station. Régions par point : {areas}.','Current folder check failed':'Impossible de vérifier les dossiers régionaux : {error}','Current folder checked':'Chemin des courants vérifié et enregistré.','Current path rejected':'Chemin des courants non enregistré : {error}','Current path invalid':'Impossible de vérifier le chemin : {error}' },
   gb: { 'SAVED WEATHER RUN':'SAVED WEATHER RUN','No saved weather runs':'No saved run yet','Hide raster providers':'Hide raster providers','Weather online':'Weather service online','Weather offline':'Weather service offline','Snapshot deleted':'Saved weather run deleted.','Snapshot delete failed':'Could not delete saved weather run: {error}','Snapshot save failed':'Could not permanently save weather data: {error}','Raster provider inactive':'Raster · download and decoding not available yet','CURRENT DATA DIRECTORY':'LTC CURRENT DATA ON SIGNAL K PI','Current directory placeholder':'Absolute path to parent folder containing regional folders','Current directory help':'Root folder containing regional HARMONIC/IDX pairs. Example: /home/pi/LTC/Copernicus_Harmonics/TideConverter/ergebnisse.','Check current data':'Check folder','No current pairs':'No matching HARMONIC/IDX pairs found.','Current coverage':'{datasets} regional pairs found. Best overall coverage: {best}; {covered}/{total} waypoints within 15 km of a station. Areas per waypoint: {areas}.','Current folder check failed':'Could not scan regional folders: {error}','Current folder checked':'Current data path checked and saved.','Current path rejected':'Current data path was not saved: {error}','Current path invalid':'Could not check path: {error}' }
 })) Object.assign(translations[locale], text)
-Object.assign(translations.de, { 'SMHI forecast wind':'Anbieter-Windvorhersage','Forecast wind description':'Wind des ausgewählten Anbieters für die LTC-Polare und ETA entlang der Route verwenden.','No provider selected':'Kein Wetteranbieter ausgewählt. SMHI, Open-Meteo oder MET Norway wählen.','Forecast source':'Vorhersage: ausgewählter Wetteranbieter · Alle Zeiten Ortszeit des PCs' })
-Object.assign(translations.nl, { 'SMHI forecast wind':'Windverwachting van aanbieder','Forecast wind description':'Gebruik de wind van de geselecteerde aanbieder voor de LTC-polar en ETA.','No provider selected':'Geen weerprovider geselecteerd. Kies SMHI, Open-Meteo of MET Norway.','Forecast source':'Verwachting: geselecteerde weeraanbieder · Alle tijden lokale tijd van de pc' })
-Object.assign(translations.fr, { 'SMHI forecast wind':'Vent prévu par le fournisseur','Forecast wind description':'Utiliser le vent du fournisseur sélectionné pour la polaire LTC et l’ETA.','No provider selected':'Aucun fournisseur météo sélectionné. Choisissez SMHI, Open-Meteo ou MET Norway.','Forecast source':'Prévisions : fournisseur météo sélectionné · Heures locales du PC' })
-Object.assign(translations.gb, { 'SMHI forecast wind':'Provider forecast wind','Forecast wind description':'Use the selected provider’s wind with the LTC polar and route ETA.','No provider selected':'No weather provider selected. Choose SMHI, Open-Meteo or MET Norway.','Forecast source':'Forecast: selected weather provider · All times are local to the PC' })
+Object.assign(translations.de, { 'SMHI forecast wind':'Anbieter-Windvorhersage','Forecast wind description':'Wind des ausgewählten Anbieters für die LTC-Polare und ETA entlang der Route verwenden.','No provider selected':'Kein Wetteranbieter ausgewählt. SMHI, Open-Meteo oder MET Norway wählen.','Forecast source':'Vorhersage: ausgewählter Wetteranbieter' })
+Object.assign(translations.nl, { 'SMHI forecast wind':'Windverwachting van aanbieder','Forecast wind description':'Gebruik de wind van de geselecteerde aanbieder voor de LTC-polar en ETA.','No provider selected':'Geen weerprovider geselecteerd. Kies SMHI, Open-Meteo of MET Norway.','Forecast source':'Verwachting: geselecteerde weeraanbieder' })
+Object.assign(translations.fr, { 'SMHI forecast wind':'Vent prévu par le fournisseur','Forecast wind description':'Utiliser le vent du fournisseur sélectionné pour la polaire LTC et l’ETA.','No provider selected':'Aucun fournisseur météo sélectionné. Choisissez SMHI, Open-Meteo ou MET Norway.','Forecast source':'Prévisions : fournisseur météo sélectionné' })
+Object.assign(translations.gb, { 'SMHI forecast wind':'Provider forecast wind','Forecast wind description':'Use the selected provider’s wind with the LTC polar and route ETA.','No provider selected':'No weather provider selected. Choose SMHI, Open-Meteo or MET Norway.','Forecast source':'Forecast: selected weather provider' })
 Object.assign(translations.de, { 'Checking weather service':'Prüfe Wetterdienst …' })
 Object.assign(translations.nl, { 'Checking weather service':'Weerdienst controleren …' })
 Object.assign(translations.fr, { 'Checking weather service':'Vérification du service météo …' })
@@ -485,6 +485,16 @@ for (const [language, labels] of Object.entries(providerCheckTranslations)) {
   Object.assign(translations[language], Object.fromEntries(providerCheckKeys.map((key, index) => [key, labels[index]])))
 }
 
+for (const [language, labels] of Object.entries({
+  de: ['Zeitzone der App', 'Gerätezeit', 'Anzeigezeit'],
+  nl: ['Tijdzone van de app', 'Apparaattijd', 'Weergavetijd'],
+  fr: ['Fuseau horaire de l’application', 'Heure locale', 'Heure affichée'],
+  gb: ['App time zone', 'Device time', 'Display time']
+})) {
+  const [picker, device, display] = labels
+  Object.assign(translations[language], { 'Display time zone': picker, 'Device local time': device, 'Display time': display })
+}
+
 const elements = Object.fromEntries([
   'connection-status', 'app-version', 'language-select', 'route-select', 'refresh-routes-button', 'delete-route-button', 'weather-provider-select', 'hide-raster-providers', 'snapshot-select', 'delete-snapshot-button', 'snapshot-page', 'snapshot-meta', 'speed-input', 'refresh-button',
   'route-title', 'waypoint-count', 'route-total-distance', 'route-distance-endpoints', 'route-distance', 'route-duration', 'route-average-speed', 'top-route-duration', 'top-route-average-speed', 'forecast-updated', 'forecast-rows',
@@ -523,6 +533,8 @@ Object.assign(translations.fr, {
 })
 
 const state = {
+  displayTimeZone: 'device',
+  rasterCache: null,
   providerCheck: { running: false, point: '', total: 0, results: [], statusKey: 'No provider checks yet' },
   freeboardIds: new Set(),
   freeboardCandidates: [],
@@ -616,6 +628,61 @@ function t(key, values = {}) {
   return message
 }
 
+function displayDateTimeFormat(options) {
+  return new Intl.DateTimeFormat(LOCALES[state.language], {
+    ...options,
+    timeZone: state.displayTimeZone === 'utc' ? 'UTC' : undefined
+  })
+}
+
+function renderHeaderClocks(now = new Date()) {
+  const locale = LOCALES[state.language]
+  const clockOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+  const utc = new Intl.DateTimeFormat(locale, { ...clockOptions, timeZone: 'UTC' }).format(now)
+  const utcClock = document.getElementById('utc-clock')
+  const utcText = `UTC ${utc}`
+  if (utcClock.textContent !== utcText) {
+    utcClock.textContent = utcText
+    utcClock.dateTime = now.toISOString()
+  }
+  const localClock = new Intl.DateTimeFormat(locale, { ...clockOptions, timeZoneName: 'short' })
+  const parts = localClock.formatToParts(now)
+  const localTime = parts.filter(({ type }) => type !== 'timeZoneName').map(({ value }) => value).join('').trim()
+  const zone = parts.find(({ type }) => type === 'timeZoneName')?.value || ''
+  const minutes = -now.getTimezoneOffset()
+  const absolute = Math.abs(minutes)
+  const offset = `UTC${minutes < 0 ? '−' : '+'}${Math.floor(absolute / 60)}${absolute % 60 ? ':' + String(absolute % 60).padStart(2, '0') : ''}`
+  const zoneWithOffset = /^(?:GMT|UTC)(?:[+−-]|$)/.test(zone) ? (minutes ? offset : 'UTC') : `${zone} (${offset})`
+  const deviceLabel = `${t('Device local time')} ${localTime} ${zoneWithOffset}`
+  const deviceOption = document.getElementById('display-time-zone').options[0]
+  if (deviceOption.textContent !== deviceLabel) deviceOption.textContent = deviceLabel
+  const deviceClock = document.getElementById('device-clock')
+  deviceClock.hidden = state.displayTimeZone !== 'utc'
+  if (!deviceClock.hidden && deviceClock.textContent !== deviceLabel) {
+    deviceClock.textContent = deviceLabel
+    deviceClock.dateTime = now.toISOString()
+  }
+}
+
+function updateHeaderClockAtMinuteChange() {
+  const now = new Date()
+  renderHeaderClocks(now)
+  setTimeout(updateHeaderClockAtMinuteChange, 60000 - now.getTime() % 60000)
+}
+
+function renderDisplayTimes() {
+  const zoneLabel = state.displayTimeZone === 'utc' ? 'UTC' : t('Device local time')
+  document.getElementById('forecast-source').textContent = `${t('Forecast source')} · ${t('Display time')} ${zoneLabel}`
+  renderRouteTime(state.selectedRoute)
+  if (state.routes.length) renderRouteOptions(elements['route-select'].value)
+  if (state.snapshots.length) renderSnapshotOptions(elements['snapshot-select'].value)
+  updateSnapshotMeta()
+  renderStoredGribs()
+  if (state.rasterCache) renderRasterCache(state.rasterCache)
+  renderPositionForecast()
+  renderProviderCheckResults()
+}
+
 function applyTranslations() {
   document.documentElement.lang = state.language === 'gb' ? 'en-GB' : state.language
   for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n)
@@ -626,23 +693,18 @@ function applyTranslations() {
   updateWindReachLabel()
   updateGpxControls()
   updateGribControls()
-  renderStoredGribs()
   renderExtraPickers()
-  renderRouteTime(state.selectedRoute)
-  if (state.routes.length) renderRouteOptions(elements['route-select'].value)
   for (const option of elements['weather-provider-select'].options) {
     const provider = state.weatherProviders.find(({ id }) => id === option.value)
     if (provider) option.textContent = providerOptionLabel(provider)
   }
   if (elements['help-dialog'].open) loadHelp()
   const snapshot = elements['snapshot-select']
-  if (state.snapshots.length) renderSnapshotOptions(snapshot.value)
-  else if (snapshot.disabled && !snapshot.value && snapshot.options[0]) snapshot.options[0].textContent = t('No saved weather runs')
-  renderSnapshotRasterDetails()
+  if (!state.snapshots.length && snapshot.disabled && !snapshot.value && snapshot.options[0]) snapshot.options[0].textContent = t('No saved weather runs')
   if (state.weatherProgress) document.getElementById('weather-progress-text').textContent = state.weatherProgress()
   showDownloadSize(state.downloadBytes)
-  renderPositionForecast()
-  renderProviderCheckResults()
+  renderHeaderClocks()
+  renderDisplayTimes()
 }
 
 const extraTranslations = {
@@ -1093,7 +1155,11 @@ function formatBytes(bytes) {
 }
 
 async function loadRasterCache() {
-  const result = await getJson(`${PLUGIN_API}/raster-cache`)
+  state.rasterCache = await getJson(`${PLUGIN_API}/raster-cache`)
+  renderRasterCache(state.rasterCache)
+}
+
+function renderRasterCache(result) {
   const files = Array.isArray(result.files) ? result.files : []
   elements['raster-cache-path'].textContent = result.directory || ''
   elements['raster-cache-status'].textContent = files.length
@@ -1416,9 +1482,8 @@ async function refreshGribLibrary() {
 }
 
 function renderStoredGribs() {
-  const locale = LOCALES[state.language]
-  const dayFormat = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit' })
-  const timeFormat = new Intl.DateTimeFormat(locale, { timeStyle: 'short' })
+  const dayFormat = displayDateTimeFormat({ year: 'numeric', month: '2-digit', day: '2-digit' })
+  const timeFormat = displayDateTimeFormat({ timeStyle: 'short' })
   elements['qtvlm-grib-files'].replaceChildren(...state.gribLibrary.files.map((file) => {
     const row = document.createElement('li')
     const label = document.createElement('span')
@@ -2003,7 +2068,7 @@ function renderSnapshotOptions(selectedId) {
     select.append(new Option(t('No saved weather runs'), ''))
     return
   }
-  const format = new Intl.DateTimeFormat(LOCALES[state.language], { dateStyle: 'short', timeStyle: 'short' })
+  const format = displayDateTimeFormat({ dateStyle: 'short', timeStyle: 'short' })
   for (const item of state.snapshots) {
     const label = `${format.format(new Date(item.fetchedAt))} · ${item.provider}`
     const files = item.rasterFiles || []
@@ -2613,7 +2678,7 @@ async function routeEstimates(route, progress) {
 
 function formatDateTime(value) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat(LOCALES[state.language], { dateStyle: 'medium', timeStyle: 'short' }).format(value)
+  return displayDateTimeFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(value)
 }
 
 function formatDuration(durationMs) {
@@ -3331,6 +3396,8 @@ function readSettings() {
     state.gpxError = t('GPX failed', { error: error.message })
   }
   elements['language-select'].value = state.language
+  state.displayTimeZone = localStorage.getItem(`${SETTINGS_KEY}:display-time-zone`) === 'utc' ? 'utc' : 'device'
+  document.getElementById('display-time-zone').value = state.displayTimeZone
   elements['source-gps'].checked = Boolean(state.settings.gps)
   elements['source-engine'].checked = Boolean(state.settings.engine)
   elements['source-stw'].checked = Boolean(state.settings.stw)
@@ -3928,6 +3995,13 @@ function bindEvents() {
   })
   document.getElementById('delete-cancel').addEventListener('click', () => deleteDialog.close())
   document.getElementById('delete-form').addEventListener('submit', deleteSelected)
+  document.getElementById('display-time-zone').addEventListener('change', (event) => {
+    state.displayTimeZone = event.target.value === 'utc' ? 'utc' : 'device'
+    localStorage.setItem(`${SETTINGS_KEY}:display-time-zone`, state.displayTimeZone)
+    renderHeaderClocks()
+    renderDisplayTimes()
+    if (state.selectedRoute) renderTable()
+  })
   elements['language-select'].addEventListener('change', (event) => {
     state.language = ['de', 'nl', 'fr', 'gb'].includes(event.target.value) ? event.target.value : 'de'
     localStorage.setItem(`${SETTINGS_KEY}:language`, state.language)
@@ -4030,6 +4104,7 @@ function bindEvents() {
 
 installPositionTranslations()
 readSettings()
+updateHeaderClockAtMinuteChange()
 try {
   const ids = JSON.parse(localStorage.getItem(`${SETTINGS_KEY}:freeboard-routes`) || '[]')
   if (Array.isArray(ids)) state.freeboardIds = new Set(ids.filter((id) => typeof id === 'string'))

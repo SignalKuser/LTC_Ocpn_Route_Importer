@@ -183,9 +183,13 @@ The slider determines the extent to which the wind currently measured at the boa
 <li>After a successful request, times run from left to right and weather parameters and their units run down the table in separate columns. Scroll sideways for later times.</li>
 <li>Click a time column to highlight it; click again to clear the highlight. Use <strong>Update waypoint weather</strong> for another request.</li></ol>
 <p>No old forecast or retrieval date is displayed before an explicit request. Failed requests show an error, not a successful download timestamp. Changing waypoint, provider or GRIB file clears the results.</p>
-<p><strong>Retrieved</strong> records the completion time of the explicit request. It is not the model run time. Column headings show forecast dates and device-local times. The weather service or Pi may reuse existing model grids. A local GRIB uses <strong>GRIB evaluated</strong> instead.</p>
+<p><strong>Retrieved</strong> records the completion time of the explicit request. It is not the model run time. Column headings show forecast dates and times in the selected time zone. The weather service or Pi may reuse existing model grids. A local GRIB uses <strong>GRIB evaluated</strong> instead.</p>
 <p>Fields depend on the source; missing values show <strong>—</strong>. Atmospheric and marine values share a column only at matching forecast timestamps. This table covers one waypoint and does not change route progress, ETA or active navigation. It is not saved as a weather run for the entire route. Route runs and older point data are never loaded automatically here. Offline, saved waypoint requests can be selected or a local GRIB evaluated.</p>
 
 </section>
 <section><p>To the right of the provider, <strong>Retrieved weather</strong> lists saved requests for this waypoint and provider by date and time. Successful requests are stored on the Pi. Choose a saved entry explicitly to display it; its original retrieval time is retained. Saved requests are available offline.</p><p>The top-right status shows preparation, download, processing, saving, completion and errors, plus downloaded bytes. Percentages describe the current file download only when its total size is known. Unknown totals and processing show <strong>— %</strong>, never an estimated percentage. Completion shows 100 %. Existing model grids can be used without downloading new raw data.</p></section>
+<section>
+<h3>Times and time zone</h3>
+<p>By default, the importer displays arrival times and weather forecasts in the local time of the device on which you opened the web app. Use the selector beside Help to switch to UTC. The header shows the UTC clock and the device time offset.</p>
+</section>
 </article>

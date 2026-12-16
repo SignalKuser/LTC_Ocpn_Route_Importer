@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#073b4c">
-    <title>LTC_WeatherRoute_Importer v.1.1.61 · Signal K</title>
+    <title>LTC_WeatherRoute_Importer v.1.1.62 · Signal K</title>
     <link rel="icon" href="assets/icons/route-sender-toolbar.png" type="image/png">
-    <link rel="stylesheet" href="app.css?v=1.1.61">
-    <script src="route-tools.js?v=1.1.61" defer></script>
-    <script src="position-view.js?v=1.1.61" defer></script>
-    <script src="app.js?v=1.1.61" defer></script>
+    <link rel="stylesheet" href="app.css?v=1.1.62">
+    <script src="route-tools.js?v=1.1.62" defer></script>
+    <script src="position-view.js?v=1.1.62" defer></script>
+    <script src="app.js?v=1.1.62" defer></script>
   </head>
   <body>
     <header class="masthead">
@@ -20,17 +20,25 @@
       <div class="mast-tools">
         <label class="language-picker"><span class="sr-only" data-i18n="Language">Sprache</span><select id="language-select" aria-label="Sprache"><option value="de">DE</option><option value="nl">NL</option><option value="fr">FR</option><option value="gb">GB</option></select></label>
         <button id="open-help" type="button" class="mast-help" aria-haspopup="dialog" data-i18n="Help">Hilfe</button>
-        <div class="mast-network">
+        <div class="mast-clocks">
+          <time id="utc-clock">UTC —</time>
+          <time id="device-clock" hidden></time>
+          <select id="display-time-zone" aria-label="Zeitzone der App" data-i18n-aria-label="Display time zone">
+            <option value="device" data-i18n="Device local time">Geräte-Ortszeit</option>
+            <option value="utc">UTC</option>
+          </select>
+        </div>
+        <div class="mast-release">
           <div class="mast-meta"><span class="live-dot" aria-hidden="true"></span><span id="connection-status">Prüfe Internetverbindung …</span></div>
-          <div class="weather-progress" id="weather-progress" hidden>
-            <span id="weather-progress-text" role="status"></span>
-            <div class="weather-progress-meter">
-              <progress id="weather-progress-bar" aria-labelledby="weather-progress-text"></progress>
-              <span id="weather-download-size" hidden></span><span id="weather-download-percent" hidden></span>
-            </div>
+          <span class="version-tag" id="app-version">v1.1.62</span>
+        </div>
+        <div class="weather-progress" id="weather-progress" hidden>
+          <span id="weather-progress-text" role="status"></span>
+          <div class="weather-progress-meter">
+            <progress id="weather-progress-bar" aria-labelledby="weather-progress-text"></progress>
+            <span id="weather-download-size" hidden></span><span id="weather-download-percent" hidden></span>
           </div>
         </div>
-        <span class="version-tag" id="app-version">v1.1.61</span>
       </div>
     </header>
 
@@ -250,7 +258,7 @@
 
       <footer class="footnote">
         <p id="status-message" data-i18n="Status help">GPS/SOG/COG aktualisieren unterwegs den Fortschritt. Motor, STW, LTC-Polare und Strömungsvektor sind einzeln zuschaltbar.</p>
-        <p data-i18n="Forecast source">Prognose: SMHI über Signal K Weather API · Alle Zeiten Ortszeit des PCs</p>
+        <p id="forecast-source">Vorhersage: ausgewählter Wetteranbieter</p>
       </footer>
       </div>
 
@@ -273,7 +281,7 @@
             <button id="choose-point-waypoint" type="button" class="small-button" data-i18n="Choose position on page one">Wegpunkt auf Seite 1 wählen</button>
             <button id="refresh-point-forecast" type="button" class="small-button" disabled data-i18n="Download waypoint weather">Wegpunktwetter downloaden</button>
           </div>
-          <p id="point-explanation" hidden data-i18n="Position forecast explanation">Alle verfügbaren Wettergrößen des gewählten Anbieters. Zeiten entsprechen den gelieferten Vorhersageschritten, angezeigt in Ortszeit des Geräts. Fehlende Einzelwerte: —.</p>
+          <p id="point-explanation" hidden data-i18n="Position forecast explanation">Alle verfügbaren Wettergrößen des gewählten Anbieters. Zeiten entsprechen den gelieferten Vorhersageschritten, angezeigt in der gewählten Zeitzone. Fehlende Einzelwerte: —.</p>
           <p id="point-forecast-status" role="status"></p>
         </section>
         <div class="point-table-scroll" id="point-table-wrap" hidden tabindex="0" role="region" aria-label="Positionsvorhersage" data-i18n-aria-label="Position forecast">

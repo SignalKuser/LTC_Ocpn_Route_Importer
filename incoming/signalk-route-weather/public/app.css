@@ -35,15 +35,18 @@ body {
 .brand { display: flex; gap: 11px; align-items: center; color: inherit; text-decoration: none; }
 .brand img { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .brand span { display: flex; flex-direction: column; line-height: .95; font: 600 18px 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
-.mast-tools { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
-.language-picker select, .mast-help, .version-tag { min-height: 34px; padding: 0 8px; border: 1px solid rgba(255,255,255,.25); border-radius: 2px; background: rgba(255,255,255,.08); color: #fffefa; font: 600 11px 'DM Mono', monospace; }
+.mast-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px clamp(8px, 1.4vw, 21px); padding: 8px 0; min-width: 0; }
+.language-picker select, .mast-clocks select, .mast-help, .version-tag { min-height: 34px; padding: 0 8px; border: 1px solid rgba(255,255,255,.25); border-radius: 2px; background: rgba(255,255,255,.08); color: #fffefa; font: 600 11px 'DM Mono', monospace; }
 .language-picker select { width: 72px; }
 .mast-help { min-width: 72px; cursor: pointer; }
 .mast-help:hover { background: rgba(255,255,255,.16); }
-.language-picker select option { color: var(--ink); background: #fff; }
-.mast-meta { display: flex; gap: 9px; align-items: center; color: #c3d5d1; font: 12px 'DM Mono', monospace; }
-.mast-network { width: min(31vw, 330px); padding: 9px 0; }
-.weather-progress { margin-top: 4px; color: #fffefa; font-size: 12px; overflow-wrap: anywhere; }
+.mast-tools select option { color: var(--ink); background: #fff; }
+.mast-clocks, .mast-release { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.mast-clocks { flex-wrap: wrap; max-width: 100%; }
+.mast-clocks select { width: auto; max-width: 100%; }
+.mast-clocks time, .mast-meta { color: #c3d5d1; font: 12px 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
+.mast-meta { display: flex; gap: 8px; align-items: center; }
+.weather-progress { flex: 0 0 100%; width: 0; min-width: 0; color: #fffefa; font-size: 12px; overflow-wrap: anywhere; }
 .weather-progress-meter { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .weather-progress-meter > span { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .weather-progress progress { display: block; flex: 1; min-width: 0; height: 7px; accent-color: var(--sun); }
@@ -382,16 +385,17 @@ td { padding: 14px 12px; vertical-align: middle; font-size: 13px; overflow-wrap:
 @media (max-width: 1450px) and (min-width: 901px) {
   .controls { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.6fr) minmax(0, 1.8fr) minmax(175px, .9fr); }
 }
+@media (max-width: 950px) {
+  .masthead { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  .mast-tools { flex: 1 1 100%; justify-content: flex-start; }
+  .mast-release { margin-left: auto; }
+}
 @media (max-width: 520px) {
   .route-summary-controls { grid-template-columns: minmax(0, 1fr); }
   :root { --section-heading-font: 600 12px/1.2 'DM Mono', monospace; }
   .masthead { height: auto; min-height: 63px; padding: 10px 17px; }
   .brand span { font-size: 14px; }
   .mast-tools { gap: 7px; }
-  .masthead { flex-wrap: wrap; gap: 6px; }
-  .mast-tools { display: grid; grid-template-columns: auto auto 1fr; width: 100%; }
-  .mast-network { grid-area: 2 / 1 / 3 / -1; width: 100%; }
-  .version-tag { grid-area: 1 / 3; justify-self: end; }
   main { padding: 34px 15px 38px; }
   .intro { padding-bottom: 17px; }
   .controls { grid-template-columns: 1fr; padding: 13px; }

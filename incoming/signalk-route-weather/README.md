@@ -1,4 +1,4 @@
-# LTC_WeatherRoute_Importer 1.1.61
+# LTC_WeatherRoute_Importer
 
 With Météo-France AROME selected, choose precipitation (mm), total cloud cover (%) or relative humidity at 2 m (%) before requesting a new forecast. These fields come from the same SP1 files as the wind. Precipitation is the total for the source accumulation period, not an hourly rate. A dash indicates a missing value. Existing saved runs are unchanged.
 
@@ -22,6 +22,8 @@ The Route dropdown shows transfer dates and times when available. For weather ru
 | **GPX** | Use **GPX (Win)** to select files on the device running your browser, including Windows or Android or **GPX (Pi)** to open files from a folder on the Signal K Pi. The Pi also lists GPX tracks received directly from qtVlm. If a file contains several routes or tracks, choose the one you want. |
 
 ## Weather along the route
+
+The header shows UTC and the device time with its UTC offset. Arrival times and forecasts use the browser’s local time by default. Choose UTC beside Help to display those times in UTC.
 
 Choose a weather provider or select **Own GRIB file**. The table shows the forecast at each waypoint’s estimated arrival time, including wind, temperature and air pressure. Select **Additional forecast data** to request fields offered by the chosen provider. **Additional table columns** controls which of those fields appear in the table.
 

@@ -11,23 +11,23 @@ function installPositionTranslations() {
     'Position waypoint', 'Point missing GRIB', 'Point missing provider', 'Position forecast offline']
   const values = {
     de: ['Wetter an einer Position', 'Positionsvorhersage: Wegpunktnummer in der Tabelle anklicken.', 'Vorhersage öffnen →', 'Wegpunkt auf Seite 1 wählen',
-      'Positionswetter laden / aktualisieren', 'Alle verfügbaren Wettergrößen des gewählten Anbieters. Zeiten entsprechen den gelieferten Vorhersageschritten, angezeigt in Ortszeit des Geräts. Fehlende Einzelwerte: —.',
+      'Positionswetter laden / aktualisieren', 'Alle verfügbaren Wettergrößen des gewählten Anbieters. Zeiten entsprechen den gelieferten Vorhersageschritten, angezeigt in der gewählten Zeitzone. Fehlende Einzelwerte: —.',
       'AvNav-Adresse mit Port', 'Adresse übernehmen', 'Bitte zuerst die AvNav-Adresse mit Port eintragen und übernehmen.',
       'AvNav-Datei enthält nicht genau eine Route. Bitte die GPX-Auswahl verwenden.', 'Windstärke', 'Windrichtung', 'Temperatur', 'Luftdruck', 'Wetterbeschreibung',
       'Positionsvorhersage wird geladen …', 'Gespeicherte Werte vom {date}. Zusatzgrößen können in diesem Lauf fehlen.', 'Geladen am {date} · {count} Vorhersagezeitpunkte.', 'Keine Werte für diese Position verfügbar.',
       'Positionsvorhersage: {name} · {coordinates}', 'Bitte auf Seite 1 eine GRIB-Datei auswählen.', 'Bitte auf Seite 1 einen Wetteranbieter auswählen.', 'Offline: Für diese Position und Wetterquelle liegen keine gespeicherten Daten vor.'],
     gb: ['Weather at a position', 'Position forecast: click a waypoint name in the route table.', 'Open forecast →', 'Choose waypoint on page 1',
-      'Load / refresh position weather', 'All available weather fields from the selected provider. Columns use the supplied forecast steps in device local time. Missing values: —.',
+      'Load / refresh position weather', 'All available weather fields from the selected provider. Columns use the supplied forecast steps in the selected time zone. Missing values: —.',
       'AvNav address including port', 'Use address', 'Enter and save the AvNav address including its port first.', 'AvNav file must contain exactly one route. Use the GPX picker instead.',
       'Wind speed', 'Wind direction', 'Temperature', 'Air pressure', 'Conditions', 'Loading position forecast …', 'Saved values from {date}. Extra fields may be missing in this run.',
       'Loaded {date} · {count} forecast times.', 'No data available at this position.', 'Position forecast: {name} · {coordinates}', 'Select a GRIB file on page 1 first.', 'Select a weather provider on page 1 first.', 'Offline: no saved data for this position and weather source.'],
     nl: ['Weer op een positie', 'Positieverwachting: klik op een waypointnaam in de routetabel.', 'Verwachting openen →', 'Waypoint op pagina 1 kiezen',
-      'Positieweer laden / vernieuwen', 'Alle beschikbare weervelden van de gekozen aanbieder. Kolommen volgen de geleverde tijdstappen in lokale apparaattijd. Ontbrekende waarden: —.',
+      'Positieweer laden / vernieuwen', 'Alle beschikbare weervelden van de gekozen aanbieder. Kolommen volgen de geleverde tijdstappen in de gekozen tijdzone. Ontbrekende waarden: —.',
       'AvNav-adres met poort', 'Adres gebruiken', 'Voer eerst het AvNav-adres met poort in en sla het op.', 'Het AvNav-bestand moet precies één route bevatten. Gebruik anders de GPX-keuze.',
       'Windsnelheid', 'Windrichting', 'Temperatuur', 'Luchtdruk', 'Weerbeschrijving', 'Positieverwachting laden …', 'Opgeslagen waarden van {date}. Extra velden kunnen ontbreken.',
       'Geladen op {date} · {count} tijdstappen.', 'Geen gegevens beschikbaar voor deze positie.', 'Positieverwachting: {name} · {coordinates}', 'Kies eerst een GRIB-bestand op pagina 1.', 'Kies eerst een weeraanbieder op pagina 1.', 'Offline: geen opgeslagen gegevens voor deze positie en weerbron.'],
     fr: ['Météo à une position', 'Prévision de position : cliquez sur un nom de waypoint dans le tableau.', 'Ouvrir la prévision →', 'Choisir un waypoint en page 1',
-      'Charger / actualiser la météo', 'Tous les paramètres disponibles du fournisseur choisi. Les colonnes suivent les échéances fournies, en heure locale de l’appareil. Valeurs manquantes : —.',
+      'Charger / actualiser la météo', 'Tous les paramètres disponibles du fournisseur choisi. Les colonnes suivent les échéances fournies, dans le fuseau horaire choisi. Valeurs manquantes : —.',
       'Adresse AvNav avec port', 'Utiliser l’adresse', 'Saisissez et enregistrez d’abord l’adresse AvNav avec son port.', 'Le fichier AvNav doit contenir exactement une route. Utilisez sinon le choix GPX.',
       'Vitesse du vent', 'Direction du vent', 'Température', 'Pression atmosphérique', 'Conditions', 'Chargement de la prévision …', 'Valeurs enregistrées le {date}. Certains paramètres supplémentaires peuvent manquer.',
       'Chargé le {date} · {count} échéances.', 'Aucune donnée disponible à cette position.', 'Prévision : {name} · {coordinates}', 'Choisissez d’abord un fichier GRIB en page 1.', 'Choisissez d’abord un fournisseur en page 1.', 'Hors ligne : aucune donnée enregistrée pour cette position et cette source.']
@@ -171,6 +171,8 @@ function renderPositionForecast() {
   const provider = state.weatherProviders.find((item) => item.id === entry.provider)
   providerResult.textContent = t('Point provider result', { name: entry.provider === LOCAL_GRIB ? `${t('Own GRIB file')}: ${entry.gribName}` : provider?.label || entry.provider })
   const data = RouteTools.positionForecast(entry.records, entry.marine)
+  const timeFormat = displayDateTimeFormat({ hour: '2-digit', minute: '2-digit' })
+  const dateFormat = displayDateTimeFormat({ day: '2-digit', month: '2-digit', year: 'numeric', timeZoneName: 'short' })
   const heading = document.createElement('tr')
   for (const label of [headingText, t('Unit')]) {
     const cell = document.createElement('th')
@@ -189,10 +191,10 @@ function renderPositionForecast() {
     button.setAttribute('aria-pressed', String(state.pointMarkedColumn === index))
     const time = document.createElement('span')
     time.className = 'point-time'
-    time.textContent = new Intl.DateTimeFormat(LOCALES[state.language], { hour: '2-digit', minute: '2-digit' }).format(column.time)
+    time.textContent = timeFormat.format(column.time)
     const date = document.createElement('span')
     date.className = 'point-date'
-    date.textContent = new Intl.DateTimeFormat(LOCALES[state.language], { day: '2-digit', month: '2-digit', year: 'numeric', timeZoneName: 'short' }).format(column.time)
+    date.textContent = dateFormat.format(column.time)
     button.append(time, date)
     cell.append(button)
     heading.append(cell)
@@ -389,7 +391,7 @@ function renderSavedPointRuns() {
   const picker = document.getElementById('point-run-select')
   const selected = state.pointRunId
   picker.replaceChildren(new Option(t(state.pointRuns.length ? 'Choose saved point weather' : 'No saved point weather'), ''),
-    ...state.pointRuns.map((run) => new Option(new Intl.DateTimeFormat(LOCALES[state.language], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(run.retrievedAt), run.id)))
+    ...state.pointRuns.map((run) => new Option(displayDateTimeFormat({ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(run.retrievedAt), run.id)))
   picker.value = selected
   picker.disabled = !state.pointSelection || !state.pointProvider || !state.pointRuns.length || state.pointLoading === state.pointRequestId || elements['refresh-button'].classList.contains('is-loading')
 }
